@@ -1,4 +1,5 @@
-const CACHE = 'nam-v26';
+const CACHE = 'nam-v27';
+const NUDGE_CACHE = 'nam-nudge-state', NUDGE_URL = './__nudge_state.json';
 const ASSETS = ['./','./index.html','./manifest.json'];
 
 self.addEventListener('install', e => {
@@ -8,7 +9,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    Promise.all(keys.filter(k => k !== CACHE && k !== NUDGE_CACHE).map(k => caches.delete(k)))
   ));
   self.clients.claim();
 });
@@ -22,4 +23,43 @@ self.addEventListener('fetch', e => {
 // Client sends {type:'SKIP_WAITING'} when user taps "Reload" on the update banner
 self.addEventListener('message', e => {
   if(e.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+// ── Nudges ─────────────────────────────────────────────────
+// The page writes the next 10 days of nudges into NUDGE_CACHE. Periodic Background Sync
+// (Android Chrome, installed app) wakes this worker now and then; it shows the nudge for
+// the current part of the day once, and never during quiet hours or while the app is open.
+function nudgePart(d) {
+  const m = d.getHours() * 60 + d.getMinutes();
+  if(m >= 7*60 && m < 17*60) return 'day';
+  if(m >= 17*60 && m < 21*60 + 30) return 'evening';
+  return null;
+}
+async function maybeNudge() {
+  if(!self.Notification || Notification.permission !== 'granted') return;
+  const cache = await caches.open(NUDGE_CACHE);
+  const res = await cache.match(NUDGE_URL);
+  if(!res) return;
+  const st = await res.json();
+  if(!st.enabled) return;
+  const wins = await self.clients.matchAll({ type:'window' });
+  if(wins.some(w => w.visibilityState === 'visible')) return;
+  const now = new Date(), part = nudgePart(now);
+  if(!part) return;
+  const ds = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const item = (st.plan || []).find(p => p.date === ds && p.part === part);
+  if(!item || (st.shown || []).includes(item.id)) return;
+  await self.registration.showNotification(item.title, { body:item.body, tag:'nam-nudge', icon:'icon-192.png', badge:'icon-192.png' });
+  st.shown = [...(st.shown || []), item.id].slice(-60);
+  await cache.put(NUDGE_URL, new Response(JSON.stringify(st), { headers:{'Content-Type':'application/json'} }));
+}
+self.addEventListener('periodicsync', e => {
+  if(e.tag === 'nam-nudge') e.waitUntil(maybeNudge());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type:'window' }).then(wins => {
+    const w = wins.find(c => 'focus' in c);
+    return w ? w.focus() : self.clients.openWindow('./index.html');
+  }));
 });
