@@ -718,10 +718,17 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
     <div class="badge badge-gray" id="week-badge">Cycle — of 12</div>
     <div class="badge badge-gray" id="shift-badge">—</div>
+    <div class="badge badge-purple" id="baby-badge" style="cursor:pointer" onclick="openSettings()">👶 —</div>
+    <div class="badge badge-blue" id="exam-badge" style="display:none;cursor:pointer" onclick="openSettings()">—</div>
     <div class="badge badge-gray" id="run-badge" style="display:none;cursor:pointer" onclick="showPage('session')">—</div>
     <span id="run-badge-clear" onclick="event.stopPropagation();clearRunFlagsThisCycle()" style="display:none;font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer;align-self:center">not right?</span>
   </div>
   <div id="off-work-strip" style="margin-bottom:12px"></div>
+
+  <!-- Block 4: per-cycle minimums + one-tap lozenge counter -->
+  <div id="minimums-card" style="margin-bottom:12px"></div>
+  <div id="nic-quick-card" style="margin-bottom:12px"></div>
+  <div id="nudge-card" style="margin-bottom:12px;display:none"></div>
 
   <!-- Export nudge -->
   <div class="export-nudge" id="export-nudge" style="display:none">
@@ -1187,6 +1194,11 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   </div>
 
   <!-- VO2 Max -->
+  <div class="card" id="block-goals-card">
+    <div class="card-label" style="color:var(--green)">🎯 Block 4 goals · Newborn block</div>
+    <div id="block-goals-body"></div>
+  </div>
+
   <div class="card">
     <div class="card-label">🫁 VO₂ Max</div>
     <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
@@ -1198,7 +1210,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     </div>
     <div style="font-size:12px;color:var(--text3);margin-top:6px" id="vo2-trend-date"></div>
     <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)" id="vo2-context">
-      Block 2 target 37.5–38.5 mL/kg/min — hold the slope, don't force it. Long-term 42+ (fire-service floor for safe fireground work). Running is the only lever — 1 GPS run per cycle, min 20 min. Garmin updates VO₂ from outdoor GPS runs, treadmill with chest strap, or cycling with power meter — not from swimming or lifting.
+      Block 4 goal: back above 39.5. Long-term 42+ held for good (about 45 is a comfortable margin). Running is the only lever: one easy outdoor GPS run per cycle, 20+ min. Garmin updates VO₂ from outdoor GPS runs or a treadmill with a chest strap, not from swimming or lifting.
     </div>
   </div>
 
@@ -1258,6 +1270,41 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
         <label class="form-label">Google Sheet ID</label>
         <input class="form-input" type="text" id="s-sheetid" autocomplete="off">
         <div class="form-hint">Found in the Google Sheet URL between /d/ and /edit</div>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-group">
+        <label class="form-label">Baby's birth date</label>
+        <input class="form-input" type="date" id="s-baby">
+        <div class="form-hint">Blank shows "Baby any day". Once set, Today shows the newborn week.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Captain exam date</label>
+        <input class="form-input" type="date" id="s-exam">
+        <div class="form-hint">Set it when the exam is announced (30 days out) to get a countdown.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">FMLA leave</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><div class="form-hint" style="margin:0 0 4px">Leave starts</div><input class="form-input" type="date" id="s-leave-start"></div>
+          <div><div class="form-hint" style="margin:0 0 4px">Home every day through</div><input class="form-input" type="date" id="s-leave-full"></div>
+          <div><div class="form-hint" style="margin:0 0 4px">One day per tour through</div><input class="form-input" type="date" id="s-leave-partial"></div>
+          <div><div class="form-hint" style="margin:0 0 4px">Day normally worked</div>
+            <select class="form-input" id="s-leave-workday"><option value="1">Tour day 1</option><option value="2">Tour day 2</option></select></div>
+        </div>
+        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day from the Today page.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nudges</label>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="nudge-toggle-btn" style="flex:1;font-size:13px" onclick="toggleNudges()">—</button>
+          <button class="btn" style="flex:1;font-size:13px" onclick="testNudge()">Send a test</button>
+        </div>
+        <div class="form-hint" id="nudge-status">—</div>
       </div>
 
       <button class="btn btn-green" onclick="saveSettings()">Save Settings</button>
@@ -1474,7 +1521,10 @@ const TAB_DAILY         = 'NAM Fitness — Garmin Daily Log';
 const TAB_SNAPSHOT      = 'NAM Fitness — Current Snapshot';
 const TAB_ACTIVITIES    = 'NAM Fitness — Activity Log';
 const ANCHOR            = new Date(2026, 4, 24); // May 24 2026 — cycle anchor
-const BLOCK_START       = new Date(2026, 6, 23); // Jul 23 2026 — BLOCK 2 start (Cycle Day 1 / shift day; Block 1 = May 12, exported at rollover)
+const BLOCK_START       = new Date(2026, 11, 14); // Dec 14 2026 — BLOCK 4 "Newborn block" start (Cycle Day 1), runs to Feb 23 2027. Blocks 1–3 exported at rollover.
+const BLOCK_NAME        = 'Block 4 · Newborn';
+const CHLOE_RETURN      = '2027-03-08'; // Chloe back at work ~Mar 8 2027; home on leave before that
+const LAST_RUN_BASELINE = '2026-10-26'; // last outdoor GPS run before Block 4
 const TRACKING_START    = new Date(2026, 4, 31); // May 31 2026 — first day of active app use
 const WEEK_TOTAL        = 12;
 const DAYCARE_START     = '2026-06-09'; // M/W/F 0830–1445 from this date forward
@@ -1537,10 +1587,116 @@ function initOffWork() {
   if(ow && todayISO() > ow.until) clearOffWork();
 }
 
+// ── Dates for any day (not just today) ────────────────────
+function isoOfDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function dateOfISO(ds) { const [y,m,d] = ds.split('-').map(Number); return new Date(y, m-1, d); }
+function daysBetweenISO(a, b) { return Math.round((dateOfISO(b) - dateOfISO(a)) / 86400000); }
+function cycleIdxFor(ds) {
+  const diff = Math.round((dateOfISO(ds) - ANCHOR) / 86400000);
+  return ((diff % 6) + 6) % 6;
+}
+function addDaysISO(ds, n) { const d = dateOfISO(ds); d.setDate(d.getDate() + n); return isoOfDate(d); }
+function fmtShortDate(ds) { return dateOfISO(ds).toLocaleDateString('en-US', { month:'short', day:'numeric' }); }
+
+// ── FMLA leave (Block 4) ──────────────────────────────────
+// Two phases: "full" = every day is a home day; "partial" = one day off per 48-hour
+// tour, so only one of Cycle Day 1 / Day 2 is worked. All three dates are editable in
+// Settings; a per-day override (nam_worked_<date>) records what actually happened.
+const LEAVE_DEFAULT = { start:'2026-12-14', fullUntil:'2027-01-13', partialUntil:'2027-04-15', workDay:1 };
+function getLeave() {
+  const v = S.getJSON('leave');
+  return v || LEAVE_DEFAULT;
+}
+function leavePhase(ds) {
+  const L = getLeave();
+  if(!L || L.off || !L.start || ds < L.start) return null;
+  if(L.fullUntil && ds <= L.fullUntil) return 'full';
+  if(L.partialUntil && ds <= L.partialUntil) return 'partial';
+  return null;
+}
+// True only when he is actually at the station that day.
+function isWorkDay(ds) {
+  const ci = cycleIdxFor(ds);
+  if(ci > 1) return false;
+  const ow = getOffWork();
+  if(ow && ds >= todayISO() && ds <= ow.until) return false;
+  const ph = leavePhase(ds);
+  if(ph === 'full') return false;
+  if(ph === 'partial') {
+    const ov = S.getJSON('worked_' + ds);
+    if(ov) return !!ov.worked;
+    return (ci + 1) === (getLeave().workDay || 1);
+  }
+  return true;
+}
+function nextWorkDay() {
+  for(let i = 1; i <= 150; i++) { const ds = offsetISO(i); if(isWorkDay(ds)) return ds; }
+  return null;
+}
+function shiftBadgeFor(ds) {
+  const ci = cycleIdxFor(ds);
+  if(isWorkDay(ds)) return 'On Shift';
+  if(leavePhase(ds) === 'full' || (leavePhase(ds) === 'partial' && ci <= 1)) return 'On Leave';
+  if(ci === 2) return isWorkDay(addDaysISO(ds, -1)) ? 'Post-Shift' : 'Off Shift';
+  return DAYS[ci].badge;
+}
+function toggleWorkedToday() {
+  const ds = todayISO();
+  S.setJSON('worked_' + ds, { worked: !isWorkDay(ds) });
+  renderOffWorkStrip();
+  showToast(isWorkDay(ds) ? 'Marked as worked ✓' : 'Marked as home ✓');
+}
+
+// ── Baby + exam ───────────────────────────────────────────
+function getBabyBorn() { return S.get('baby_born') || ''; }
+function getExamDate() { return S.get('exam_date') || ''; }
+function babyLabel() {
+  const b = getBabyBorn();
+  if(!b || b > todayISO()) return 'Baby any day';
+  return `Newborn week ${Math.floor(daysBetweenISO(b, todayISO()) / 7) + 1}`;
+}
+function examDaysLeft() {
+  const e = getExamDate();
+  if(!e) return null;
+  const d = daysBetweenISO(todayISO(), e);
+  return d >= 0 ? d : null;
+}
+function renderLifeBadges() {
+  const bb = document.getElementById('baby-badge');
+  if(bb) bb.textContent = '👶 ' + babyLabel();
+  const eb = document.getElementById('exam-badge');
+  if(eb) {
+    const d = examDaysLeft();
+    if(d === null) { eb.style.display = 'none'; }
+    else {
+      eb.style.display = '';
+      eb.className = 'badge ' + (d <= 7 ? 'badge-orange' : 'badge-blue');
+      eb.textContent = d === 0 ? '📚 Exam today' : `📚 Exam in ${d} day${d===1?'':'s'}`;
+    }
+  }
+}
+
+function leaveStripHtml() {
+  const ds = todayISO(), ph = leavePhase(ds), ci = cycleIdxFor(ds);
+  if(!ph) return '';
+  const L = getLeave();
+  if(ph === 'full')
+    return `<div style="font-size:12px;color:var(--text3);margin-bottom:6px">FMLA leave · home day · full leave through ${fmtShortDate(L.fullUntil)}</div>`;
+  if(ci > 1) return '';
+  const working = isWorkDay(ds);
+  return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px">
+    <span style="color:var(--text3)">FMLA · ${working ? 'working today' : 'home today'}</span>
+    <button onclick="toggleWorkedToday()" style="font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer">${working ? 'I’m home today' : 'I’m working today'}</button>
+  </div>`;
+}
+
 function renderOffWorkStrip() {
   const strip      = document.getElementById('off-work-strip');
   const shiftBadge = document.getElementById('shift-badge');
   if(!strip) return;
+  renderLifeBadges();
 
   if(isOffWork()) {
     const ow    = getOffWork();
@@ -1559,9 +1715,9 @@ function renderOffWorkStrip() {
     if(shiftBadge) {
       shiftBadge.className   = 'badge badge-gray';
       shiftBadge.style.cssText = '';
-      shiftBadge.textContent = DAYS[todayCycleIdx]?.badge || '—';
+      shiftBadge.textContent = shiftBadgeFor(todayISO());
     }
-    strip.innerHTML = `
+    strip.innerHTML = leaveStripHtml() + `
       <button onclick="showOffWorkPanel()" style="font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:6px;padding:3px 10px;cursor:pointer">+ Set off-work period</button>
       <div id="off-work-panel" style="display:none;margin-top:8px;padding:10px 12px;background:var(--card2);border-radius:10px;border:1px solid var(--border)">
         <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600">Back on shift</div>
@@ -1611,14 +1767,18 @@ function getAllBPLogs() {
 
 // ── Medical context ───────────────────────────────────────
 function getMedical() {
-  return S.getJSON('medical') || {
-    sleep_study_status:'referral pending — #1 PCP item (SpO₂ to 79% floor; breathing is the recovery limiter, not training)',
-    glp1_dose:'40 units/week',
+  const stored = S.getJSON('medical');
+  if(stored && stored.v === 4) return stored; // older stored copies are Block 1–2 text; ignore them
+  return {
+    v:4,
+    sleep_apnea:'positional (supine-driven), home study done. CPAP since Aug 7, 2026, used at the station too. Machine report Oct 14 – Dec 12: AHI 1.3, 60% of nights at 4 h or more (best 30 days 73.3%). Weakest nights are the night before a tour and Cycle Day 5. Goal: wear it every night and put it back on when it comes off. Block 4 target: 70% of nights at 4 h or more',
+    glp1:'restarted Dec 11, 2026 after stopping in the fall; dose per prescription (do not state a number)',
     protein_target:'180–200g/day',
-    nicotine_stage:'~9 lozenges/day, patch trial ongoing',
-    bp_monitoring:'active — morning avg ~127/79 (borderline elevated); PCP visit pending, discuss alongside sleep study (apnea + BP linked)',
-    bedtime_target:'22:45–23:00 — Block 1 review: sleep efficiency improved a lot but bedtime drifted 25 min later and total sleep duration got WORSE in the final third (6.47h, worst of the block) despite better quality. Pull bedtime back; do not let the efficiency gain get spent on staying up later.',
-    pcp_last_visit:'', notes:''
+    bp_monitoring:'provider satisfied at the Sep 14 visit, no medication; occasional morning readings only',
+    weight:'251 lb on Dec 13, goal 205. Weak signal; expect it to move with the GLP-1 restart; never frame it as failure',
+    bedtime_target:'22:45–23:00 on home nights (it slipped to ~22:59 in Block 3 and home-night sleep fell from 6.85 to 6.51 h). With a newborn, total sleep in any form is the goal; naps count',
+    watch:'SpO₂ lows under 80% (three nights in Block 3: Nov 25, Nov 28, Dec 11) — if they keep appearing on nights the mask was worn, he should raise it with the sleep provider. HRV consistently under 25. VO₂ reversing. No GPS run in 10+ days',
+    supplements:'Thorne multi, magnesium bisglycinate at bedtime, omega-3, creatine 5 g',
   };
 }
 function saveMedical(data) { S.setJSON('medical', data); }
@@ -1722,6 +1882,14 @@ function openSettings() {
   if(tgt) document.getElementById('s-target').value = tgt;
   const ig = S.get('intensity_goal');
   if(ig) document.getElementById('s-intensity-goal').value = ig;
+  document.getElementById('s-baby').value = getBabyBorn();
+  document.getElementById('s-exam').value = getExamDate();
+  const L = getLeave();
+  document.getElementById('s-leave-start').value   = L.start || '';
+  document.getElementById('s-leave-full').value    = L.fullUntil || '';
+  document.getElementById('s-leave-partial').value = L.partialUntil || '';
+  document.getElementById('s-leave-workday').value = String(L.workDay || 1);
+  updateNudgeSettingsUI();
   updateKeyDots();
   updateRegenButtons();
   document.getElementById('settings-overlay').classList.add('open');
@@ -1744,6 +1912,18 @@ function saveSettings() {
   if(tgt) S.set('weight_target', tgt);
   const ig = document.getElementById('s-intensity-goal').value.trim();
   if(ig) S.set('intensity_goal', ig);
+  const setOrDel = (k, v) => v ? S.set(k, v) : S.del(k);
+  setOrDel('baby_born', document.getElementById('s-baby').value);
+  setOrDel('exam_date', document.getElementById('s-exam').value);
+  const ls = document.getElementById('s-leave-start').value;
+  S.setJSON('leave', {
+    start: ls, off: !ls,
+    fullUntil:    document.getElementById('s-leave-full').value,
+    partialUntil: document.getElementById('s-leave-partial').value,
+    workDay: parseInt(document.getElementById('s-leave-workday').value, 10) || 1,
+  });
+  renderStaticUI();
+  syncNudgeState();
   updateKeyDots();
   closeSettings();
   showToast('Settings saved ✓');
@@ -1891,8 +2071,8 @@ function renderStaticUI() {
   };
   cycleBadge.style.cssText = `background:${tintMap[day.color]||'rgba(255,255,255,.08)'};color:${day.color};border:1px solid ${day.color}40`;
 
-  document.getElementById('week-badge').textContent = `Cycle ${week} of ${WEEK_TOTAL}`;
-  document.getElementById('shift-badge').textContent = day.badge;
+  document.getElementById('week-badge').textContent = `${BLOCK_NAME} · Cycle ${week} of ${WEEK_TOTAL}`;
+  document.getElementById('shift-badge').textContent = shiftBadgeFor(todayISO());
 
   // Compact session chip
   updateSessionChip(idx, null);
@@ -1902,10 +2082,11 @@ function renderStaticUI() {
 
   renderOffWorkStrip();
   renderRunBadge();
+  renderNicQuick();
 }
 
 // ══════════════════════════════════════════════════════════
-//  RUN-OWED BADGE (Block 2 — floating 1 GPS run / cycle)
+//  RUN BADGE (the per-cycle minimum run: 1 outdoor GPS run / cycle)
 //  "Done" if EITHER a Garmin run showed up in a snapshot this cycle (persisted
 //  as nam_run_done_<date>) OR a VO₂ Max on-demand session was logged. Escalates
 //  Cycle Day 4–5, auto-resets at Cycle Day 1.
@@ -1922,9 +2103,21 @@ function isRunActivity(a) {
   return RUN_ACT_RE.test(name) || RUN_ACT_RE.test(type);
 }
 function markRunFromActivities(activities) {
-  if(Array.isArray(activities) && activities.some(isRunActivity)) {
+  if(Array.isArray(activities) && activities.some(isRunActivity) && !S.get('run_ignore_' + todayISO())) {
     if(!S.get('run_done_' + todayISO())) S.set('run_done_' + todayISO(), new Date().toISOString());
   }
+}
+function markRunsFromLog(rows) {
+  const cutoff = offsetISO(-90);
+  (rows || []).forEach(r => {
+    if(!r.date || r.date < cutoff || !isRunActivity(r)) return;
+    if(S.get('run_ignore_' + r.date)) return;
+    if(!S.get('run_done_' + r.date)) S.set('run_done_' + r.date, 'activity-log');
+  });
+}
+function lastRunDate() {
+  for(let i = 0; i < 90; i++) { const ds = offsetISO(-i); if(isRunLoggedOn(ds)) return ds > LAST_RUN_BASELINE ? ds : LAST_RUN_BASELINE; }
+  return LAST_RUN_BASELINE;
 }
 function isRunLoggedOn(ds) {
   return !!S.get('run_done_' + ds) || !!S.getJSON('on_demand_log_vo2_max_' + ds);
@@ -1943,15 +2136,16 @@ function renderRunBadge() {
   const daysLeft = 5 - idx;                // Cycle Day 6 is the last chance
   let cls, txt;
   if(runDoneThisCycle()) { cls = 'badge-green';  txt = '🏃 Run done ✓'; }
-  else if(idx <= 2)      { cls = 'badge-gray';   txt = '🏃 Run owed'; }
-  else if(idx <= 4)      { cls = 'badge-orange'; txt = `🏃 Run owed · ${daysLeft} day${daysLeft>1?'s':''} left`; }
-  else                   { cls = 'badge-red';    txt = '🏃 No run yet — last day'; }
+  else if(idx <= 2)      { cls = 'badge-gray';   txt = '🏃 Run open'; }
+  else if(idx <= 4)      { cls = 'badge-orange'; txt = `🏃 Run open · ${daysLeft} day${daysLeft>1?'s':''} left`; }
+  else                   { cls = 'badge-orange'; txt = '🏃 Run open · today works'; }
   el.className = 'badge ' + cls;
   el.textContent = txt;
   el.style.display = '';
 
   const clearEl = document.getElementById('run-badge-clear');
   if(clearEl) clearEl.style.display = runDoneThisCycle() ? '' : 'none';
+  renderMinimums();
 }
 
 // Manual correction for a false-positive auto-detect (e.g. a treadmill session
@@ -1961,7 +2155,7 @@ function renderRunBadge() {
 // an explicit user action and should stand.
 function clearRunFlagsThisCycle() {
   const idx = getCycleIdx();
-  for(let i = 0; i <= idx; i++) S.del('run_done_' + offsetISO(-i));
+  for(let i = 0; i <= idx; i++) { S.del('run_done_' + offsetISO(-i)); S.set('run_ignore_' + offsetISO(-i), '1'); }
   renderRunBadge();
   showToast('Run flag cleared for this cycle');
 }
@@ -2020,6 +2214,8 @@ async function loadAllSheetData() {
   const { snap, activities } = snapResult;
   // Secondary — daily log for historical data only (lazy, after primary succeeds)
   const dailyRows = await fetchSheet(TAB_DAILY);
+  // Full activity log — only used to credit outdoor runs on days the app wasn't opened
+  try { markRunsFromLog(await fetchSheet(TAB_ACTIVITIES)); } catch(e) { console.warn('activity log', e); }
   return { snap, activities, daily: dailyRows || [] };
 }
 
@@ -2247,9 +2443,9 @@ const BB_RULES = [
   // Day 1 — Lift A
   [
     {max:24, opt:'⚠️ Reduced',    desc:'Main lifts only, drop accessories. Under 25 — consider swapping to Day 2 cardio first.'},
-    {max:34, opt:'Modified',      desc:'Full session, conservative weight. Form over progression — no new PRs today.'},
-    {max:44, opt:'Standard',      desc:'Full 5×5 Squat / Bench / Row + accessories. Progress only if last session was clean.'},
-    {max:999,opt:'✅ Full Go',    desc:'Full session cleared. 5×5 + DB lunges / cable row / tricep. Progression appropriate.'},
+    {max:34, opt:'Minimum, easy', desc:'Main lifts only, 3×5, at or below the weights shown. Form first.'},
+    {max:44, opt:'Minimum',       desc:'Squat / Bench / Row, 3×5 at the weights shown, about 30 min. Accessories optional.'},
+    {max:999,opt:'✅ Good to go', desc:'Squat / Bench / Row, 3×5 at the weights shown. Accessories are a bonus if there is a window.'},
   ],
   // Day 2 — Recovery Cardio
   [
@@ -2266,8 +2462,8 @@ const BB_RULES = [
   // Day 4 — Lift B
   [
     {max:34, opt:'🚫 Skip',      desc:'Do not lift. BB under 35 = skip Lift B. Mobility + light walk instead. Skipping is correct.'},
-    {max:44, opt:'Standard',     desc:'Lift B as written. Hold weights — no progression. 5×5 DL / Floor Press / Lat Pull + EMOM.'},
-    {max:999,opt:'✅ Full + Progress', desc:'Full session cleared. Progression appropriate if last Lift B was clean. Advance DL — floor press progresses via reps, not weight.'},
+    {max:44, opt:'Standard',     desc:'Deadlift / DB Floor Press / Lat Pull, 3×5 at the weights shown, about 30 min. EMOM optional.'},
+    {max:999,opt:'✅ Good to go', desc:'Deadlift / DB Floor Press / Lat Pull, 3×5 at the weights shown. Floor press progresses via reps, not weight. Accessories are a bonus.'},
   ],
   // Day 5 — Swim Build
   [
@@ -2405,10 +2601,10 @@ const WORKOUT_DETAIL = [
           {n:'Foam roll',          s:'TFL + outer quad · 60 sec / side · knee'},
           {n:'Squat ramp',         s:'', ramp:{session:'liftA', key:'squat', def:110}},
         ]},
-        { head:'Main Lifts · 5×5', cls:'sh-main', items:[
-          {n:'Squat',              s:'5 × 5 · 2–3 min rest'},
-          {n:'Bench press',        s:'5 × 5 · 90 sec rest'},
-          {n:'Barbell row',        s:'5 × 5 · 90 sec rest'},
+        { head:'Main Lifts · 3×5', cls:'sh-main', items:[
+          {n:'Squat',              s:'3 × 5 · 2–3 min rest'},
+          {n:'Bench press',        s:'3 × 5 · 90 sec rest'},
+          {n:'Barbell row',        s:'3 × 5 · 90 sec rest'},
         ]},
         { head:'Accessories', cls:'sh-accessories', items:[
           {n:'Farmer carries',     s:'3 × 50 ft · heavy · 90 sec rest'},
@@ -2417,7 +2613,7 @@ const WORKOUT_DETAIL = [
           {n:'Hammer curls',       s:'3 × 10'},
           {n:'Plank',              s:'3 × 30–45 sec'},
         ]},
-        { head:'Finisher · 10 min', cls:'sh-emom', items:[
+        { head:'Finisher · optional · 10 min', cls:'sh-emom', items:[
           {n:'Incline treadmill',  s:'3.5 mph · 10% grade'},
           {n:'OR Rower',           s:'2,000m moderate'},
         ]},
@@ -2430,10 +2626,10 @@ const WORKOUT_DETAIL = [
           {n:'Foam roll',          s:'TFL + outer quad · 60 sec / side · knee'},
           {n:'Squat ramp',         s:'', ramp:{session:'liftA', key:'squat', def:110}},
         ]},
-        { head:'Main Lifts · 5×5', cls:'sh-main', items:[
-          {n:'Squat',              s:'5 × 5 · 2–3 min rest'},
-          {n:'Bench press',        s:'5 × 5 · 90 sec rest'},
-          {n:'Barbell row',        s:'5 × 5 · 90 sec rest'},
+        { head:'Main Lifts · 3×5', cls:'sh-main', items:[
+          {n:'Squat',              s:'3 × 5 · 2–3 min rest'},
+          {n:'Bench press',        s:'3 × 5 · 90 sec rest'},
+          {n:'Barbell row',        s:'3 × 5 · 90 sec rest'},
         ]},
         { head:'Accessories', cls:'sh-accessories', items:[
           {n:'Farmer carries',     s:'3 × 50 ft · heavy · 90 sec rest'},
@@ -2441,8 +2637,8 @@ const WORKOUT_DETAIL = [
         ]},
       ],
     },
-    modeNote:{full:'Full session — push this when time and energy allow', modified:'Time or BB limited — main lifts + carries + plank · skip finisher'},
-    note:'On shift — station gym. Flexible: Day 1 or 2 of shift. No OHP ever — floor press is the permanent substitute.',
+    modeNote:{full:'Bonus version — accessories and finisher on top of the minimum, only when there is a real window', modified:'The minimum: warm-up + three main lifts, 3×5, about 30 min. This alone counts as the cycle\'s lift.'},
+    note:'Any day of the cycle, home or gym (station gym only on a worked day). Weights below already include the layoff reset — never jump load after time off. No overhead pressing of any kind, seated or standing — floor press is the permanent substitute.',
     liftKey:'liftA',
   },
   // ── Day 2 · Recovery Cardio ─────────────────────────────
@@ -2493,16 +2689,16 @@ const WORKOUT_DETAIL = [
           {n:'Good mornings',        s:'3 × 8 · light bar'},
           {n:'DL ramp',              s:'', ramp:{session:'liftB', key:'deadlift', def:135}},
         ]},
-        { head:'Main Lifts · 5×5', cls:'sh-main', items:[
-          {n:'Deadlift',             s:'5 × 5 · 2–3 min rest'},
-          {n:'Floor press',          s:'5 × 5 · 90 sec rest · NO OHP ever'},
-          {n:'Lat pulldown / Pull-ups', s:'5 × 5 · 80–100 lbs · 90 sec rest'},
+        { head:'Main Lifts · 3×5', cls:'sh-main', items:[
+          {n:'Deadlift',             s:'3 × 5 · 2–3 min rest'},
+          {n:'Floor press',          s:'3 × 5 · DB, 90 sec rest · no overhead pressing, ever'},
+          {n:'Lat pulldown / Pull-ups', s:'3 × 5 · 90 sec rest'},
         ]},
         { head:'Accessories', cls:'sh-accessories', items:[
           {n:'KB Romanian deadlift', s:'3 × 10 · light · hinge focus'},
           {n:'Face pull',            s:'3 × 15 · cable · light'},
         ]},
-        { head:'EMOM Finisher · 12 min', cls:'sh-emom', items:[
+        { head:'EMOM Finisher · optional · 12 min', cls:'sh-emom', items:[
           {n:'Odd minutes: Row 200m', s:'Moderate effort · consistent splits'},
           {n:'Even minutes: Rest',    s:'6 rounds · 1,200m total'},
         ]},
@@ -2516,10 +2712,10 @@ const WORKOUT_DETAIL = [
           {n:'Good mornings',        s:'3 × 8 · light bar'},
           {n:'DL ramp',              s:'', ramp:{session:'liftB', key:'deadlift', def:135}},
         ]},
-        { head:'Main Lifts · 5×5', cls:'sh-main', items:[
-          {n:'Deadlift',             s:'5 × 5 · 2–3 min rest'},
-          {n:'Floor press',          s:'5 × 5 · 90 sec rest · NO OHP ever'},
-          {n:'Lat pulldown / Pull-ups', s:'5 × 5 · 80–100 lbs · 90 sec rest'},
+        { head:'Main Lifts · 3×5', cls:'sh-main', items:[
+          {n:'Deadlift',             s:'3 × 5 · 2–3 min rest'},
+          {n:'Floor press',          s:'3 × 5 · DB, 90 sec rest · no overhead pressing, ever'},
+          {n:'Lat pulldown / Pull-ups', s:'3 × 5 · 90 sec rest'},
         ]},
         { head:'Accessories', cls:'sh-accessories', items:[
           {n:'KB Romanian deadlift', s:'3 × 10 · light · hinge focus'},
@@ -2527,8 +2723,8 @@ const WORKOUT_DETAIL = [
         ]},
       ],
     },
-    modeNote:{full:'Day 4–5 window — Day 5 is a fully valid default, not a miss', modified:'Skip EMOM — complete lifts and accessories, get out clean'},
-    note:'Land this Day 4 or Day 5 — both count equally, no penalty for shifting; Block 1 showed Day 5 as the more common (and equally effective) landing spot. Progression: +5 lbs deadlift when all 5×5 clean. Floor press progresses on reps, not load — see Working Weights below; raise the weight yourself whenever the shoulder allows it. Add 7th EMOM round when splits stay within 5 sec.',
+    modeNote:{full:'Bonus version — accessories and EMOM on top of the minimum, only when there is a real window', modified:'The minimum: warm-up + three main lifts, 3×5, about 30 min. This alone counts as the cycle\'s lift.'},
+    note:'Any day of the cycle works — one lift per cycle is the minimum, alternating A and B. Block 4 is hold-strength: weights below already include the layoff reset, then +5 per clean session back to the old weight. Floor press is DB and progresses on reps (8 clean reps before the weight goes up). No overhead pressing of any kind.',
     liftKey:'liftB',
     skipUnder35:true,
   },
@@ -2640,10 +2836,12 @@ function applyAccDeck(detail, deckItems, deckName) {
     if(!secs) return;
     const accSec = secs.find(s => s.cls === 'sh-accessories');
     if(accSec) {
-      accSec.head  = `Accessories · Deck ${deckName}`;
-      accSec.items = mode === 'modified' ? deckItems.slice(0, 2) : deckItems.slice();
+      accSec.head  = `Accessories · optional · Deck ${deckName}`;
+      accSec.items = deckItems.slice();
     }
   });
+  // Block 4 minimum = warm-up + main lifts only
+  detail.modes.modified = detail.modes.full.filter(sec => sec.cls === 'sh-warmup' || sec.cls === 'sh-main');
 }
 function applyCycleVariants() {
   const deck = currentDeck();
@@ -2663,18 +2861,145 @@ const LIFT_DEFS = {
     {name:'Row',      key:'row',      default:95},
   ],
   liftB:[
-    {name:'Deadlift', key:'deadlift', default:155, adv:'+5 lbs when all 5×5 clean'},
-    {name:'Fl.Press', key:'flpress',  default:60,  adv:'Reps first — weight only when you choose to raise it', repTarget:true, repDefault:5},
-    {name:'Lat Pull', key:'latpull',  default:100, adv:'+5 lbs when all 5×5 clean'},
+    {name:'Deadlift', key:'deadlift', default:155, adv:'+5 lbs when all 3×5 clean'},
+    {name:'Fl.Press', key:'flpress',  default:60,  adv:'Reps first — weight only when you choose to raise it', repTarget:true, repDefault:5, loadLabel:'each dumbbell'},
+    {name:'Lat Pull', key:'latpull',  default:100, loadLabel:'on the stack', adv:'+5 lbs when all 3×5 clean'},
   ],
 };
 
 let activeLiftSession = null;
 
+// Last clean working weights from Block 3. Those sessions were logged in Passdown,
+// not here, so they are seeded; any newer log in this app takes over automatically.
+const LIFT_BASELINE = {
+  squat:    {w:190, date:'2026-12-08', hold:185},
+  bench:    {w:145, date:'2026-12-08', hold:140},
+  row:      {w:115, date:'2026-12-08'},
+  deadlift: {w:215, date:'2026-11-06'},
+  latpull:  {w:115, date:'2026-11-06'},
+  flpress:  {w:65,  date:'2026-10-01', reps:7},
+};
+const LIFT_SESSION_BASELINE = { liftA:'2026-12-08', liftB:'2026-11-06' };
+const FLPRESS_REP_GOAL = 8;
+
+function liftSessionOf(key) { return LIFT_DEFS.liftA.some(d => d.key === key) ? 'liftA' : 'liftB'; }
+
+// Most recent time this lift was done BEFORE today (app log or the Block 3 baseline).
+function lastLiftFor(key) {
+  let best = null;
+  for(const e of recentLifts(liftSessionOf(key), 12)) {
+    if(e.date < todayISO() && e.weights?.[key] !== undefined) {
+      best = { w:e.weights[key], reps:e.reps?.[key], date:e.date, ref:e.ref?.[key] };
+      break;
+    }
+  }
+  const b = LIFT_BASELINE[key];
+  if(b && (!best || b.date > best.date)) best = { ...b, baseline:true };
+  return best;
+}
+
+// Layoff rule: more than 14 days since this lift → 90% of the last clean working weight,
+// more than 28 days → 85%, rounded down to 5. Then +5 per clean session back to the old
+// weight (kept as `ref`, so a second gap never compounds the cut), then hold. The load
+// never goes up straight after a layoff.
+function liftTarget(d) {
+  const last = lastLiftFor(d.key);
+  if(!last) return { w:d.default, reps:d.repDefault, kind:'start', note:'starting estimate' };
+  const days = daysBetweenISO(last.date, todayISO());
+  const ref  = Math.max(last.w, last.ref || 0);
+  const when = `${last.w}${last.reps !== undefined ? ' × ' + last.reps : ''} on ${fmtShortDate(last.date)}`;
+  if(days > 14) {
+    const pct = days > 28 ? 0.85 : 0.90;
+    const w   = Math.min(Math.floor(ref * pct / 5) * 5, last.w);
+    return { w, ref, reps: d.repTarget ? FLPRESS_REP_GOAL : undefined, kind:'reset',
+      note:`${days} days since ${when} → ${Math.round(pct*100)}% reset, then +5 per clean session back to ${ref}` };
+  }
+  if(last.w < ref) {
+    if(d.repTarget && (last.reps || 0) < FLPRESS_REP_GOAL)
+      return { w:last.w, ref, reps:FLPRESS_REP_GOAL, kind:'rebuild', note:`Last ${when}. Hold until ${FLPRESS_REP_GOAL} clean reps, then +5 toward ${ref}` };
+    return { w:Math.min(last.w + 5, ref), ref, reps: d.repTarget ? FLPRESS_REP_GOAL : undefined, kind:'rebuild',
+      note:`Last ${when} was clean? +5 on the way back to ${ref}. If not, hold` };
+  }
+  if(d.repTarget)
+    return { w:last.w, reps:last.reps ?? d.repDefault, kind:'hold', note:`Last ${when}. Hold weight, add reps` };
+  const w = last.baseline && last.hold ? last.hold : last.w;
+  return { w, kind:'hold', note:`Last ${when}. Holding is a win; +5 only after a clean 3×5` };
+}
+
+// Which lift is due this cycle: the opposite of the most recent lift session.
+function lastLiftSession() {
+  let best = null;
+  ['liftA','liftB'].forEach(sk => {
+    const dayIdx = sk === 'liftA' ? 0 : 3;
+    let date = LIFT_SESSION_BASELINE[sk];
+    for(let i = 0; i < 120; i++) {
+      const ds = offsetISO(-i);
+      const sl = S.getJSON('session_log_' + ds);
+      if(loadLift(sk, ds) || (sl && !sl.onDemand && sl.dayIdx === dayIdx)) { if(ds > date) date = ds; break; }
+    }
+    if(!best || date > best.date) best = { session:sk, date };
+  });
+  return best;
+}
+function cycleStartISO() { return offsetISO(-getCycleIdx()); }
+function liftDoneThisCycle() {
+  const last = lastLiftSession();
+  return last && last.date >= cycleStartISO() ? last.session : null;
+}
+function liftDueThisCycle() {
+  const done = liftDoneThisCycle();
+  if(done) return done;
+  return lastLiftSession().session === 'liftA' ? 'liftB' : 'liftA';
+}
+function mobilityDoneThisCycle() {
+  for(let i = 0; i <= getCycleIdx(); i++) {
+    const ds = offsetISO(-i), sl = S.getJSON('session_log_' + ds);
+    if(getStretchLog(ds) || (sl && !sl.onDemand && sl.dayIdx === 5)) return true;
+  }
+  return false;
+}
+function openDueLift() {
+  showPage('session');
+  openSessionDetail(liftDueThisCycle() === 'liftA' ? 0 : 3);
+}
+
+// ── Today: per-cycle minimums (Block 4) ───────────────────
+function renderMinimums() {
+  const el = document.getElementById('minimums-card');
+  if(!el) return;
+  const runDone  = runDoneThisCycle();
+  const liftDone = liftDoneThisCycle();
+  const due      = liftDueThisCycle();
+  const liftName = due === 'liftA' ? 'Lift A' : 'Lift B';
+  const mob      = mobilityDoneThisCycle();
+  const both     = runDone && liftDone;
+  const pill = (done, icon, title, sub, onclick, bonus) => `
+    <div onclick="${onclick}" style="flex:1;min-width:0;cursor:pointer;border-radius:10px;padding:10px 10px;border:1px solid ${done ? 'rgba(0,230,118,.35)' : 'var(--border)'};background:${done ? 'var(--green-tint)' : 'var(--card2)'}">
+      <div style="font-size:13px;font-weight:800;color:${done ? 'var(--green)' : 'var(--text)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${icon} ${title}${done ? ' ✓' : ''}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;line-height:1.35">${done ? (bonus ? 'Bonus banked' : 'Done this cycle') : sub}</div>
+    </div>`;
+  const line = both ? 'Both minimums are done. This cycle is a win; anything else is a bonus.'
+    : (runDone || liftDone) ? `One down. ${runDone ? liftName + ', three main lifts' : 'An easy 20-minute run from the door'} finishes the cycle.`
+    : 'One run and one lift is the whole job this cycle. Stroller counts.';
+  el.innerHTML = `<div class="card" style="margin-bottom:0;padding:12px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div class="card-label" style="margin-bottom:0;color:var(--green)">This cycle · minimums</div>
+      <div style="font-size:11px;color:var(--text3)">Day ${getCycleIdx()+1} of 6</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      ${pill(runDone, '🏃', 'Run', '20+ min, easy, outdoors', "showPage('session')")}
+      ${pill(!!liftDone, '🏋️', liftName, '3×5 main lifts, ~30 min', 'openDueLift()')}
+      ${pill(mob, '🧘', 'Mobility', 'Bonus, when there’s a window', "showPage('session')", true)}
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">${line}</div>
+  </div>`;
+}
+
 function liftKey(session, date) { return `lift_${session}_${date}`; }
-function saveLift(session, date, weights, reps) {
+function saveLift(session, date, weights, reps, ref) {
   const entry = {date, session, weights, at:new Date().toISOString()};
   if(reps) entry.reps = reps;
+  if(ref && Object.keys(ref).length) entry.ref = ref;
   S.setJSON(liftKey(session,date), entry);
 }
 function loadLift(session, date) { return S.getJSON(liftKey(session,date)); }
@@ -2709,7 +3034,8 @@ function plateLoadLabel(totalWeight) {
 function updatePlateHelper(key) {
   const input  = document.getElementById(`li_${key}`);
   const helper = document.getElementById(`li_${key}_plate`);
-  if(input && helper) helper.textContent = plateLoadLabel(input.value);
+  const def = [...LIFT_DEFS.liftA, ...LIFT_DEFS.liftB].find(d => d.key === key);
+  if(input && helper) helper.textContent = def?.loadLabel || plateLoadLabel(input.value);
 }
 
 function renderLiftLogger(liftKey) {
@@ -2725,33 +3051,31 @@ function renderLiftLogger(liftKey) {
     const todayVal  = todayL?.weights?.[d.key];
     const lastReps  = last?.reps?.[d.key];
     const todayReps = todayL?.reps?.[d.key];
-    // Target = last logged + 5, unless today already logged (show actual).
-    // repTarget lifts (floor press) HOLD weight instead — progression is via reps,
-    // weight stays a free-typed field so it can go up any time the shoulder allows.
-    let target = d.default;
-    if(lastVal  !== undefined) target = d.repTarget ? lastVal : Math.round((lastVal + 5) * 10) / 10;
+    // Target comes from the layoff rule (liftTarget) unless today is already logged.
+    const t = liftTarget(d);
+    let target = t.w;
     if(todayVal !== undefined) target = todayVal; // today's actual overrides
-    const showLast = lastVal !== undefined && todayVal === undefined;
+    const showLast = false;
 
-    let repsTarget = d.repDefault || 5;
-    if(lastReps  !== undefined) repsTarget = lastReps;
+    let repsTarget = t.reps || d.repDefault || 5;
     if(todayReps !== undefined) repsTarget = todayReps;
     const repsInput = d.repTarget ? `
       <input type="number" class="lift-input" id="li_${d.key}_reps"
         value="${repsTarget}" step="1" min="1" max="20" inputmode="numeric"
         style="margin-top:6px">
       <div class="lift-unit">reps / set</div>` : '';
+    const kindLabel = {reset:'layoff reset', rebuild:'building back', hold:'hold', start:'starting estimate'}[t.kind];
 
     return `<div class="lift-cell">
       <div class="lift-cell-name">${d.name}</div>
       <input type="number" class="lift-input" id="li_${d.key}"
         value="${target}" step="2.5" min="0" inputmode="decimal"
         oninput="updatePlateHelper('${d.key}')">
-      <div class="lift-unit">${todayVal !== undefined ? 'lbs · logged' : (d.repTarget ? 'lbs · hold, raise any time' : 'lbs · target')}</div>
-      <div class="lift-plate" id="li_${d.key}_plate" style="font-size:11px;font-weight:600;color:var(--lift);margin-top:2px">${plateLoadLabel(target)}</div>
+      <div class="lift-unit">${todayVal !== undefined ? 'lbs · logged' : 'lbs · ' + kindLabel}</div>
+      <div class="lift-plate" id="li_${d.key}_plate" style="font-size:11px;font-weight:600;color:var(--lift);margin-top:2px">${d.loadLabel || plateLoadLabel(target)}</div>
       ${repsInput}
       ${showLast ? `<div class="lift-adv" style="color:var(--text3)">Last: ${lastVal} lbs${lastReps !== undefined ? ' × '+lastReps+' reps' : ''}</div>` : ''}
-      ${d.adv && !showLast ? `<div class="lift-adv">${d.adv}</div>` : ''}
+      <div class="lift-adv">${t.note}</div>
     </div>`;
   }).join('');
 
@@ -2819,7 +3143,12 @@ function saveTodayLifts() {
       if(rEl) reps[d.key] = parseInt(rEl.value, 10) || d.repDefault || 5;
     }
   });
-  saveLift(activeLiftSession, todayISO(), weights, Object.keys(reps).length ? reps : undefined);
+  // Remember the pre-layoff weight so the climb back (and any second gap) is measured from it.
+  const ref = {};
+  defs.forEach(d => { const t = liftTarget(d); if(t.ref && weights[d.key] < t.ref) ref[d.key] = t.ref; });
+  saveLift(activeLiftSession, todayISO(), weights, Object.keys(reps).length ? reps : undefined, ref);
+  renderMinimums();
+  syncNudgeState();
   const btn = document.querySelector('[onclick="saveTodayLifts()"]');
   if(btn) btn.textContent = '✓ Update Today\'s Weights';
   const conf = document.getElementById('lift-save-confirm');
@@ -2846,17 +3175,16 @@ function calcRamp(weight) {
 }
 
 function getLastLiftWeight(session, key, def) {
-  const logs = recentLifts(session, 10);
-  for(const log of logs) {
-    if(log.weights?.[key] !== undefined) return log.weights[key];
-  }
-  return def;
+  const today = loadLift(session, todayISO());
+  if(today?.weights?.[key] !== undefined) return today.weights[key];
+  const d = LIFT_DEFS[session].find(x => x.key === key);
+  return d ? liftTarget(d).w : def;
 }
 
 function renderLiftSectionsHtml(sections, modeNote, globalNote, currentMode) {
   let html = `<div class="mode-toggle">
-    <button class="mode-btn ${currentMode==='full'?'active':''}" onclick="switchLiftMode('full')">Full</button>
-    <button class="mode-btn ${currentMode==='modified'?'active':''}" onclick="switchLiftMode('modified')">Modified</button>
+    <button class="mode-btn ${currentMode==='modified'?'active':''}" onclick="switchLiftMode('modified')">Minimum</button>
+    <button class="mode-btn ${currentMode==='full'?'active':''}" onclick="switchLiftMode('full')">+ Bonus work</button>
   </div>`;
   if(modeNote) html += `<div class="mode-note">${modeNote}</div>`;
   html += '<div class="card">';
@@ -2970,7 +3298,7 @@ function renderSessionPage() {
   let recHtml = `<div class="card" style="border-left:4px solid ${dc};margin-bottom:16px">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px">
       <div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${dc};margin-bottom:3px">Cycle Day ${day.num} · ${day.badge}</div>
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${dc};margin-bottom:3px">Cycle Day ${day.num} · ${shiftBadgeFor(todayISO())}</div>
         <div style="font-size:20px;font-weight:800">${day.name}</div>
       </div>
       ${logged
@@ -3061,6 +3389,7 @@ function renderSessionPage() {
 
   // ── On Demand ─────────────────────────────────────────────
   renderOnDemand(bb);
+  renderMinimums();
 }
 
 function getOnDemandLog(id) {
@@ -3087,6 +3416,7 @@ function logOnDemandSession(id, tierIdx) {
     });
   }
   showToast(`${tier.name} logged ✓`);
+  renderRunBadge();
   renderOnDemand(wakeBB);
   updateSessionChip(getCycleIdx(), wakeBB);
 }
@@ -3096,6 +3426,7 @@ function unlogOnDemandSession(id) {
   // Clear session_log only if it was an on-demand entry
   const sl = getTodaySessionLog();
   if(sl?.onDemand) S.del('session_log_' + todayISO());
+  renderRunBadge();
   renderOnDemand(wakeBB);
   updateSessionChip(getCycleIdx(), wakeBB);
   showToast('On demand session cleared');
@@ -3241,8 +3572,8 @@ function openSessionDetail(idx) {
 
   // Workout sections (lift days)
   if(detail.modes) {
-    activeLiftMode = 'full';
-    html += `<div id="lift-sections-wrap">${renderLiftSectionsHtml(detail.modes.full, detail.modeNote?.full, detail.note, 'full')}</div>`;
+    activeLiftMode = 'modified';
+    html += `<div id="lift-sections-wrap">${renderLiftSectionsHtml(detail.modes.modified, detail.modeNote?.modified, detail.note, 'modified')}</div>`;
   } else if(detail.sections) {
     html += '<div class="card">';
     detail.sections.forEach(sec => {
@@ -3824,9 +4155,10 @@ function computeFlags(snap, daily) {
   if(bb !== null && bb < 35)
     flags.push({ key:'low_bb', label:'Low wake BB', severity:'red', value:bb });
 
-  // 2. Low HRV — baseline 33–37ms; flag below 33, red below 29
-  if(hrv !== null && hrv < 33)
-    flags.push({ key:'low_hrv', label:'Low HRV', severity: hrv < 29 ? 'red' : 'amber', value:hrv });
+  // 2. Low HRV — Block 3 baseline ~39 ms. hrv_ms is Garmin's 7-day average, so a value
+  //    under 25 here already means "consistently" low; amber under 30.
+  if(hrv !== null && hrv < 30)
+    flags.push({ key:'low_hrv', label:'Low HRV (7-day avg)', severity: hrv < 25 ? 'red' : 'amber', value:hrv });
 
   // 3. Short sleep
   if(sleep !== null && sleep < 6)
@@ -3871,6 +4203,16 @@ function computeFlags(snap, daily) {
   // 10. Overreaching training status
   if(ts !== null && ts <= 1)
     flags.push({ key:'overreaching', label:'Training status: overreaching', severity:'red', value:ts });
+
+  // 12. No outdoor GPS run in 10+ days — runs are the only thing that moves VO₂
+  const runGap = daysBetweenISO(lastRunDate(), todayISO());
+  if(runGap >= 10)
+    flags.push({ key:'run_gap', label:`No outdoor GPS run in ${runGap} days`, severity:'amber', value:runGap });
+
+  // 13. Nicotine over the cap on 3+ of the last 7 days (the step repeats, it isn't a failure)
+  const nicOver = nicOverCapDays7();
+  if(nicOver >= 3)
+    flags.push({ key:'nic_over', label:`Lozenges over the cap on ${nicOver} of the last 7 days`, severity:'amber', value:nicOver });
 
   // 11. Low training readiness
   if(tr !== null && tr < 40)
@@ -3969,67 +4311,38 @@ function buildAIContext(data) {
   const tomorrow     = DAYS[tomorrowIdx];
   const tomorrowRule = getBBRule(tomorrowIdx, bb);
 
-  // ── Shift position from cycle day ──────────────────────────
-  function getShiftPosition(cycleIdx) {
-    if(isOffWork()) {
-      const ow = getOffWork();
-      if(isLastOffDay()) {
-        // Off-work ends today; the cycle resumes. He's on shift only Cycle Days 1–2,
-        // so he returns to shift tomorrow ONLY if tomorrow is Cycle Day 1.
-        const tIdx = (cycleIdx + 1) % 6;
-        const back = tIdx === 0
-          ? 'Returns to shift tomorrow at 0600 (Cycle Day 1).'
-          : `Off-work ends today, but tomorrow is Cycle Day ${tIdx + 1} — still an off day (on shift only Cycle Days 1–2). He does NOT return to shift tomorrow; next on-shift is the upcoming Cycle Day 1.`;
-        return `OFF WORK — last day. ${back} At home today with full schedule flexibility. No station, no calls.`;
-      }
-      return `OFF WORK until ${ow.until} — at home, full schedule flexibility. No station, no calls, no shift constraints.`;
+  // ── Where he is on a given day (0 = today, 1 = tomorrow) ───
+  // Leave and off-work days are home days even on Cycle Days 1–2, and Day 3 is only
+  // "post-shift" if he actually worked the day before.
+  function shiftNoteFor(offset) {
+    const ds = offsetISO(offset), ci = cycleIdxFor(ds);
+    const work = isWorkDay(ds), workedPrev = isWorkDay(addDaysISO(ds, -1)), workNext = isWorkDay(addDaysISO(ds, 1));
+    const ph = leavePhase(ds);
+    const daycare = ds >= DAYCARE_START && [1,3,5].includes(dateOfISO(ds).getDay());
+    const family = ds < CHLOE_RETURN
+      ? 'Chloe is home on leave too (back at work ~Mar 8, 2027).'
+      : 'Chloe is back at work on her own 48/96 (on shift his Cycle Days 2–3, home from Day 4 morning); on his off days he has both kids.';
+    const born = getBabyBorn() && getBabyBorn() <= ds;
+    const baby = born
+      ? `Newborn at home (born ${fmtShortDate(getBabyBorn())}): nights are broken, naps count as sleep.`
+      : 'Second baby due any day: plans can change without notice.';
+    const dc = daycare ? 'Toddler in daycare 0830–1445.' : 'No daycare today.';
+    if(work) {
+      const partial = ph === 'partial' ? ' FMLA: he works only this one 24 h of the 48-hour tour.' : '';
+      const base = ci === 0
+        ? 'ON SHIFT, tour day 1. Up at 0450, shift starts 0600, no pre-shift workout. Station gym available. No alcohol on shift.'
+        : 'ON SHIFT, tour day 2. Station gym available. Station dinner ~1800–1900, lights out ~2100–2200 when calls allow. No alcohol on shift.';
+      return `${base}${partial} CPAP goes to the station. ${family} ${baby}`;
     }
-    const d   = new Date();
-    const dow = d.getDay(); // 0=Sun … 6=Sat
-    const isMWF = [1,3,5].includes(dow);
-    const daycareAvail = todayISO() >= DAYCARE_START && isMWF;
-    switch(cycleIdx) {
-      case 0: return 'ON SHIFT — Day 1 of 2. At station until 0600 Day 3. Up at 0450, shift starts 0600 — no pre-shift morning workout (not waking up at 0330). Station workouts are available during shift. No alcohol on shift.';
-      case 1: return 'ON SHIFT — Day 2 of 2. Already at station — no commute. Natural wake 0730-0800 if no overnight calls. Station workouts available. Station dinner typically 1800-1900; lights out ~2100-2200 when calls allow. Off at 0600 tomorrow. Wife started her 48hr shift today — kids covered externally. No alcohol on shift.';
-      case 2: {
-        const dc = daycareAvail
-          ? 'Daycare today 0830–1445 — sleep window available after drop-off.'
-          : 'No daycare today — no automatic sleep window.';
-        return `POST-SHIFT — Off at 0600. Likely swam at city natatorium on the way home (~85-90% chance, depends on childcare timing — not guaranteed). Solo parenting rest of day (wife still on her shift, home tomorrow ~0830-0900). ${dc}`;
-      }
-      case 3: return 'OFF SHIFT — Whole family home. Wife got home ~0830-0900 this morning (off her shift). No work today.';
-      case 4: return 'OFF SHIFT — Whole family home. No work.';
-      case 5: return 'OFF SHIFT — Last day before shift. Whole family home. Back on shift tomorrow at 0600.';
-      default: return 'Off shift.';
-    }
-  }
-
-  // ── Tomorrow shift context ──────────────────────────────────
-  function getTomorrowShiftNote(tomorrowIdx) {
-    if(isOffWork() && !isLastOffDay())
-      return 'Still off work tomorrow — at home, full schedule flexibility.';
-    if(isOffWork() && isLastOffDay()) {
-      // Off-work ends tonight; the cycle resumes. On shift only Cycle Days 1–2.
-      return tomorrowIdx === 0
-        ? 'Off-work ends today — back on shift tomorrow at 0600 (Cycle Day 1).'
-        : `Off-work ends today, but tomorrow is Cycle Day ${tomorrowIdx + 1} — an off day (on shift only Cycle Days 1–2). At home tomorrow with full schedule flexibility; he does NOT return to shift tomorrow.`;
-    }
-    const d    = new Date(); d.setDate(d.getDate() + 1);
-    const dow  = d.getDay();
-    const isMWF = [1,3,5].includes(dow);
-    const dcAvail = (() => { const s = new Date(d); s.setHours(0,0,0,0); const ds = `${s.getFullYear()}-${String(s.getMonth()+1).padStart(2,'0')}-${String(s.getDate()).padStart(2,'0')}`; return ds >= DAYCARE_START && isMWF; })();
-    switch(tomorrowIdx) {
-      case 0: return 'On shift from 0600 — up at 0450, no pre-shift morning workout. Station workouts available during shift. No alcohol.';
-      case 1: return 'On shift Day 2 — already at station, natural wake 0730-0800 if no overnight calls. Station dinner ~1800-1900, lights out ~2100-2200 when calls allow. Wife starting her 48hr shift at 0600 — kids covered externally. Station workouts available. No alcohol.';
-      case 2: {
-        const dc = dcAvail ? 'Daycare available 0830–1445 — sleep window after drop-off.' : 'No daycare — no automatic sleep window.';
-        return `Off shift at 0600 — likely swim at city natatorium on the way home (~85-90% chance, childcare-dependent). Solo parenting rest of day. Wife home next morning ~0830-0900. ${dc}`;
-      }
-      case 3: return 'Off shift. Wife home ~0830-0900 (her shift ends). Whole family home.';
-      case 4: return 'Off shift. Whole family home.';
-      case 5: return 'Off shift — last day before shift. Back on shift at 0600 next day. Whole family home.';
-      default: return '';
-    }
+    if(ci === 2 && workedPrev)
+      return `POST-SHIFT, off at 0600. Recovery swim on the way home when childcare allows (his favourite session), then sleep. ${dc} ${family} ${baby}`;
+    const nw = nextWorkDay();
+    const nextStr = workNext ? 'He works tomorrow from 0600.' : (nw ? `Next worked day: ${fmtShortDate(nw)}.` : '');
+    const ow = getOffWork();
+    const why = (ow && ds <= ow.until) ? `OFF WORK (manual override through ${ow.until})`
+      : (ph === 'full' || (ph === 'partial' && ci <= 1)) ? 'HOME on FMLA newborn leave'
+      : 'OFF SHIFT';
+    return `${why}. At home: no station, no station gym, no station night; tonight is a home night. ${dc} ${nextStr} ${family} ${baby}`;
   }
 
   // ── Deliberate session shift note ──────────────────────────
@@ -4176,7 +4489,8 @@ function buildAIContext(data) {
     for(let i = 0; i <= idx; i++) {
       if(S.getJSON('session_log_' + offsetISO(-i))) logged++;
     }
-    return `${logged} of ${idx + 1} days logged this cycle (today is Cycle Day ${idx + 1} of 6)`;
+    const due = liftDueThisCycle() === 'liftA' ? 'Lift A' : 'Lift B';
+    return `Cycle Day ${idx + 1} of 6. MINIMUMS: outdoor run ${runDoneThisCycle() ? 'DONE' : 'open'}; lift (${due}) ${liftDoneThisCycle() ? 'DONE' : 'open'}; mobility (bonus) ${mobilityDoneThisCycle() ? 'done' : 'not yet'}. ${logged} of ${idx + 1} days have something logged (context only, NOT a score; days without a session are not misses)`;
   }
 
   // ── Activities from Activity Log tab ──────────────────────
@@ -4229,24 +4543,10 @@ function buildAIContext(data) {
   // ── Lift weights — ACTUAL last logged → suggested next (+5 from actual) ─
   // Anchor the +5 to what he actually logged last, never to a starting/cycle estimate.
   function liftWeightStr(session) {
-    const logs = recentLifts(session, 1);
-    const last = logs[0];
-    const defs = LIFT_DEFS[session];
-    if(!last) {
-      return defs.map(d => `${d.name} ${d.default} (no log yet — starting estimate)`).join(' / ');
-    }
-    const lastW = last.weights || {};
-    const lastR = last.reps    || {};
-    return defs.map(d => {
-      const lastVal = lastW[d.key];
-      if(lastVal === undefined) return `${d.name} (no log)`;
-      if(d.repTarget) {
-        const r = lastR[d.key];
-        return `${d.name} last logged ${lastVal} lbs${r!==undefined?' × '+r+' reps':''} → HOLD weight, progress via reps only (he raises the weight himself when ready — do NOT suggest a weight increase)`;
-      }
-      const next = Math.round((lastVal + 5) * 10) / 10;
-      return `${d.name} last logged ${lastVal} → suggest ${next}`;
-    }).join('; ') + ` (last logged ${last.date})`;
+    return LIFT_DEFS[session].map(d => {
+      const t = liftTarget(d);
+      return `${d.name} today ${t.w} lbs${t.reps ? ' × ' + t.reps + ' reps/set' : ' 3×5'} [${t.kind}: ${t.note}]`;
+    }).join('; ');
   }
 
   // ── Lift history — checks session logs (primary) + weight logs (fallback) ─
@@ -4274,6 +4574,9 @@ function buildAIContext(data) {
       } else {
         results[liftKey] = 'not yet logged this block';
       }
+      const base = LIFT_SESSION_BASELINE[liftKey];
+      if(base && (!bestDate || base > bestDate))
+        results[liftKey] = `last done ${daysBetweenISO(base, todayISO())} days ago (${base}, logged in Passdown during Block 3)`;
     }
     return `Lift A: ${results.liftA}. Lift B: ${results.liftB}.`;
   }
@@ -4292,26 +4595,17 @@ function buildAIContext(data) {
     ? flags.map(f => `[${f.severity.toUpperCase()}] ${f.label}`).join(', ')
     : 'None';
 
-  // ── Off Work override ──────────────────────────────────────
+  // ── Home-day override (off-work or FMLA leave on what would be a tour day) ──
   let offWorkCtx = '';
-  if(isOffWork()) {
-    const ow = getOffWork();
-    // Next actual on-shift = first Cycle Day 1 (idx 0) AFTER the off-work period ends.
-    // He's on shift only Cycle Days 1–2, so off-work simply rejoins the cycle — it does
-    // NOT imply a shift return the next morning unless tomorrow is Cycle Day 1.
-    let nextShiftStr = '';
-    for(let i = 1; i <= 18; i++) {
-      if(((idx + i) % 6) !== 0) continue;
-      const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + i);
-      const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      if(ds > ow.until) { nextShiftStr = d.toLocaleDateString('en-US', { month:'short', day:'numeric' }); break; }
-    }
-    if(isLastOffDay()) {
-      offWorkCtx = tomorrowIdx === 0
-        ? `Nicholas is off work TODAY (off-work override's last day). The cycle resumes tomorrow at Cycle Day 1 — he returns to shift tomorrow at 0600 (${nextShiftStr}). Remove all station/shift/call-volume language for today; the evening note must flag the return to shift tomorrow.`
-        : `Nicholas is off work TODAY (off-work override's last day). Tomorrow the cycle resumes at Cycle Day ${tomorrowIdx + 1}, which is still an OFF day — he's on shift only Cycle Days 1–2, so his next on-shift day is ${nextShiftStr} (the next Cycle Day 1), NOT tomorrow. Do NOT say he returns to shift tomorrow. Remove all station/shift/call-volume language; reframe around home/gym and flexible timing.`;
-    } else {
-      offWorkCtx = `Nicholas is off work until ${ow.until} (inclusive), then rejoins the cycle. He's on shift only Cycle Days 1–2; his next on-shift day is ${nextShiftStr} (next Cycle Day 1). Remove all station/shift/call-volume language. Reframe sessions around home/gym and flexible timing.`;
+  {
+    const ds = todayISO(), ph = leavePhase(ds);
+    const homeOnTourDay = !isWorkDay(ds) && (isOffWork() || ph === 'full' || (ph === 'partial' && idx <= 1));
+    if(homeOnTourDay) {
+      const nw = nextWorkDay();
+      const tomorrowWork = isWorkDay(offsetISO(1));
+      offWorkCtx = `Nicholas is at home today (${isOffWork() ? 'off-work override' : 'FMLA newborn leave'}), not at the station. ${tomorrowWork
+        ? 'He works tomorrow from 0600; the evening note must flag it.'
+        : `He is also home tomorrow${nw ? '; his next worked day is ' + fmtShortDate(nw) : ''}. Do NOT say he returns to shift tomorrow.`} Use no station, shift or call-volume language for today; frame everything around home, the neighbourhood and flexible timing.`;
     }
   }
 
@@ -4329,13 +4623,17 @@ function buildAIContext(data) {
 
   // ── Standing medical context ───────────────────────────────
   const med = getMedical();
-  const medicalStr = `Sleep study: ${med.sleep_study_status}. BP: ${med.bp_monitoring}. GLP-1: ${med.glp1_dose}. Protein target: ${med.protein_target || '180–200g/day'}. Nicotine: ${med.nicotine_stage}. Bedtime target: ${med.bedtime_target || '22:45–23:00'}.`;
+  const nicToday = S.getJSON('nic_' + todayISO());
+  const medicalStr = `Sleep apnea / CPAP: ${med.sleep_apnea}. BP: ${med.bp_monitoring}. GLP-1: ${med.glp1}. Weight: ${med.weight}. Protein target: ${med.protein_target || '180–200g/day'}. Nicotine: cap ${getNicGoal(todayISO())} lozenges/day (${getNicPhaseLabel(todayISO())}); today ${nicToday ? nicToday.lozenges + ' logged' : 'not logged yet'}; over the cap on ${nicOverCapDays7()} of the last 7 days (3+ in a week repeats the step, describe it as "holding the step", never as failure). Bedtime: ${med.bedtime_target}. Watch items: ${med.watch}. Supplements: ${med.supplements}.`;
+
+  const examD = examDaysLeft();
+  const lifeStr = `${getBabyBorn() && getBabyBorn() <= todayISO() ? babyLabel() + ' (born ' + fmtShortDate(getBabyBorn()) + ')' : 'Second child expected any day (not born yet)'}. Captain promotional exam: ${examD !== null ? examD + ' days away (' + getExamDate() + ')' : 'not announced yet (it is held 30 days after the announcement)'}; study is phone-based, minutes at a time, and is a protected priority that never competes with training.`;
 
   return {
-    profile: `Nicholas — 39yo firefighter, Pearland TX, 48/96 shift. Recomping — scale weight is not a reliable signal right now; slow upward drift reflects muscle gain, not fat gain, and should never be framed as a setback. Sleep deficit IMPROVING — ~1.6h now vs ~2.5h a year ago (bedtime ~1h earlier, sleep grew from 5h46m to 6h43m/night). Frame sleep as a positive trajectory, not a static chronic deficit. HRV baseline 33–37ms (37ms+ is a strong night, 30ms is now BELOW average, flag under 29). Resting HR 53–55. VO₂ max 36 — target 38 by end of block; running is the ONLY lever that moves VO₂ (swim/lift don't), so 1 run per cycle (min 20 min, GPS) is the active prescription. Running now in rotation (first runs Jun 8 & Jun 22) — not yet a programmed day; track separately from swim SWOLF. BB ceiling ~65–87 on best nights and capped by an unresolved sleep-breathing issue (SpO₂ to 79% floor, sleep study referral pending) — NOT a training problem; never frame the BB cap as overtraining. No overhead pressing — floor press is the permanent substitute. Wife also firefighter on 48/96 starting day after Nicholas — always on shift Nicholas's Cycle Day 3, home from Day 4 morning. Solo parenting Cycle Day 3. Kids in daycare M/W/F 0830–1445. Backup support occasionally available.`,
+    profile: `Nicholas — 40yo firefighter/paramedic, Pearland TX, 48/96 shift. BLOCK 4 = NEWBORN BLOCK (Dec 14, 2026 – Feb 23, 2027). ${lifeStr} The job of this block is keeping the habits alive around the baby and the exam, not progress. PER-CYCLE MINIMUMS: one outdoor run from the door (20+ min, easy, GPS, stroller is fine) and one lift (alternating A and B, three main lifts at 3×5, about 30 min). Mobility when there is a window. Everything else (swims, Day 2 cardio, accessories, finishers) is optional BONUS; never describe a bonus session as missed. Minimums count as wins. No guilt language about anything not done. Weight 251 lb (Dec 13), goal 205; scale is a weak signal. Recovery baseline from Block 3: resting HR ~54.5, HRV ~39 ms (flag only if consistently under 25), readiness ~56, sleep ~6.2 h. With a newborn, total sleep in any form counts, naps included. VO₂ max 39; block goal is back above 39.5, long-term 42+ held for good. Outdoor GPS runs are the ONLY lever for VO₂ (last one before this block: Oct 26). Cardio is the permanent priority: when recovery is scarce, cardio quality wins over lifting. Strength this block: hold, no numeric targets; holding a weight is a success. Shoulder: NEVER any overhead pressing (seated or standing), no dips, no push-ups; DB floor press only, progressed on reps. Knee/IT band is glute-med driven: foam roll TFL + outer quad, banded lateral walks, single-leg work. The Day 3 post-shift recovery swim is his favourite session; never suggest changing it. Day 6 mobility is with Chloe when schedules allow. Toddler in daycare M/W/F 0830–1445.`,
 
-    metrics: `Cycle ${weekNum} of 12. ${blockAdh}. THIS CYCLE'S ADHERENCE (use this exact figure for any "this week/cycle" comment — do not recompute or invent a different number): ${cycleAdh}.
-Cycle Day ${day.num} — ${day.name}. ${getShiftPosition(idx)}
+    metrics: `Block 4, cycle ${weekNum} of 12. THIS CYCLE (use these exact facts for any "this week/cycle" comment; do not recompute or invent): ${cycleAdh}.
+Cycle Day ${day.num} — ${day.name}. ${shiftNoteFor(0)}
 BB wake: ${bbWake ?? '—'}${noWakeFlag} | BB current: ${bbCurrent ?? '—'} | HRV (Garmin 7-day weekly avg): ${hrv ?? '—'}ms${hrvNight ? ` | HRV last night: ${hrvNight}ms` : ''}${hrvTrend ? ' ('+hrvTrend+')' : ''}${hrvBaseline ? ` | 30d HRV baseline: ${hrvBaseline}` : ''}
 BB flag: ${bbFlagInfo.flag ? `YES — ${bbFlagInfo.reason}` : 'No — normal range, do not call out'}
 Sleep: ${sleepHrs ?? '—'} hrs · score ${sleepScore ?? '—'}/100 · deep ${deepMin ?? '—'} min · REM ${remMin ?? '—'} min${noSleepFlag}
@@ -4346,14 +4644,14 @@ ${weeklySummary}`,
       ? `SESSION (default cycle-day recommendation — MOOT, already superseded): "${rule.opt}" — ${rule.desc}. Ignore this for tonight/today — a session is already logged (see SESSION STATUS TODAY above); do not present this as still outstanding.`
       : `Today's session recommendation: "${rule.opt}" — ${rule.desc}${sessionShiftNote ? '\n'+sessionShiftNote : ''}`,
 
-    tomorrow: `TOMORROW: Cycle Day ${tomorrow.num} — ${tomorrow.name}. ${getTomorrowShiftNote(tomorrowIdx)}
+    tomorrow: `TOMORROW: Cycle Day ${tomorrow.num} — ${tomorrow.name}. ${shiftNoteFor(1)}
 Recommendation: "${tomorrowRule.opt}" — ${tomorrowRule.desc}`,
 
     todayLog:      todayCtx,
     yesterdayLog:  yCtx,
     todayActs:     `Today's activities: ${formatActs(getActsForDate(todayISO()))}`,
     yesterdayActs: `Yesterday's activities: ${formatActs(getActsForDate(offsetISO(-1)))}`,
-    liftWeights:   `Lift A — ${liftWeightStr('liftA')}. Lift B — ${liftWeightStr('liftB')}. (Loads are hard data from the lift log — use directly, never estimate from Garmin; suggested weight is +5 from the ACTUAL last logged set.)`,
+    liftWeights:   `Lift A — ${liftWeightStr('liftA')}. Lift B — ${liftWeightStr('liftB')}. (These are TODAY'S loads with the layoff rule already applied: more than 14 days off a lift = 90% of the last clean weight, more than 28 days = 85%, then +5 per clean session back up. Quote them exactly; never suggest a heavier load, never estimate from Garmin. Lift due this cycle: ${liftDueThisCycle() === 'liftA' ? 'Lift A' : 'Lift B'}.)`,
     liftHistory:   getLiftHistory(),
     flags:         flagStr,
     sessionNotes:  notesStr,
@@ -4361,7 +4659,7 @@ Recommendation: "${tomorrowRule.opt}" — ${tomorrowRule.desc}`,
     medical:       medicalStr,
     runStatus:     runDoneThisCycle()
       ? 'Floating run: DONE this cycle.'
-      : `Floating run: OWED this cycle — Cycle Day ${getCycleIdx()+1} of 6, ${5-getCycleIdx()} day(s) before it resets. On Cycle Day 4+ if still owed, nudge him to fit an easy GPS run in before the cycle closes (any day, 20+ min). Do NOT nudge if it's already done or it's only Cycle Day 1–3.`,
+      : `Minimum run: still open this cycle (Cycle Day ${getCycleIdx()+1} of 6, ${5-getCycleIdx()} day(s) left). Last outdoor GPS run: ${lastRunDate()} (${daysBetweenISO(lastRunDate(), todayISO())} days ago). From Cycle Day 3 on, offer the easiest window for an easy 20-minute run from the door (stroller fine) as an invitation, once, without pressure.`,
     offWorkCtx,
   };
 }
@@ -4422,10 +4720,10 @@ async function generateDailyBrief(forceRefresh = false, cacheOnly = false) {
   const isNoWake = period.includes('no_wake');
   const isNoSlp  = period.includes('no_sleep');
 
-  const systemPrompt = `You are Nicholas's personal fitness coach. You know him well — 39yo firefighter, 48/96 rotation, recomping — scale weight is not a reliable signal right now; some upward drift is muscle gain, not a setback. Sleep deficit is shrinking and trending positive — frame it as progress, not a static chronic problem. HRV baseline 33–37ms (flag under 29; 34ms is normal now, not "strong") — treat this as a starting point only, the live trend/baseline figures in METRICS are the current source of truth. Resting HR 53–55. VO₂ 36, climbing toward 38 — running is the only lever that moves it. BB ceiling (~65–87) is capped by an unresolved sleep-breathing issue (SpO₂ to 79%, sleep study pending), NOT by training load — never frame the BB cap as overtraining or a training problem.
+  const systemPrompt = `You are Nicholas's personal fitness coach. You know him well: 40yo firefighter/paramedic on a 48/96 rotation, in his NEWBORN BLOCK (Block 4). A second child is arriving or has just arrived, he is on FMLA leave, and he is studying for the Captain promotional exam on his phone a few minutes at a time. The baby and the exam come first. Training this block only has to keep the habits alive: one easy outdoor run and one short lift per 6-day cycle are the minimums, and hitting them is a win. Everything else is a bonus. Never use guilt language, never call an optional session missed, never frame study or family time as competing with training. Scale weight is a weak signal (GLP-1 restarted Dec 11); never frame it as failure. Sleep with a newborn: total sleep in any form counts, naps included. HRV baseline ~39 ms, resting HR ~54.5; the live figures in METRICS are the source of truth. VO₂ 39, goal back above 39.5; outdoor GPS runs are the only lever. Sleep apnea is positional and treated with CPAP (AHI 1.3 on the machine); the only CPAP coaching is "mask on, and back on if it comes off". Never suggest overhead pressing of any kind.
 
 Vary your phrasing and structure every time — do not reuse the same openers, framing, or stock lines call to call. Each note should read as freshly written, not templated.
-${ctx.offWorkCtx ? `\n🚫 ACTIVE OVERRIDE: ${ctx.offWorkCtx} Do NOT mention station, shift, calls, fire department, or work schedule anywhere in your response. He is home with full schedule flexibility.\n` : ''}
+${ctx.offWorkCtx ? `\n🚫 ACTIVE OVERRIDE: ${ctx.offWorkCtx} Follow it exactly.\n` : ''}
 Respond ONLY with valid JSON — no markdown fences, no prose outside the JSON.
 
 ${isMorn ? `Morning schema:
@@ -4444,10 +4742,12 @@ ${isMorn ? `Morning schema:
 }`}
 
 ${isMorn
-  ? `Morning rules: last_night leads with the quality split (score, hours, deep, REM) and what it means — not just the numbers. capacity gives a clear load verdict. today_session is exact — name the movement, load, and location; it is the PLAN for today, never state or imply it is already done. CHECK SESSION NOTES FIRST: if a recent note (especially one from yesterday) explicitly states a plan for today — e.g. "doing Lift B tomorrow" logged the day before — that stated plan governs today_session; only fall back to the default cycle-day recommendation in SESSION below if no note addresses today. If off work drop all station/shift/call refs and use home/gym framing. this_week is one sharp adherence read of the current 6-day cycle — you MUST use the exact "THIS CYCLE'S ADHERENCE" figure given in METRICS verbatim (e.g. if it says "3 of 4 days logged", say 3 of 4 — never round up, recompute, or state a different number, even if a rest day was intentional or explained in a session note). tomorrow previews the session type and the key metric threshold — check SESSION NOTES for an explicit stated plan for tomorrow first and use it over the default TOMORROW block if present. spo2_note: SpO2 is a known chronic issue with a sleep study pending — mention it only if there is a specific action for today; never explain the problem at length.${isNoWake ? ' Wake BB unavailable — use readiness/HRV instead.' : ''}${isNoSlp ? ' Sleep data unavailable — do not cite sleep score or hours as fact.' : ''} BB: wake BB drives today's session tier — normal context, not a concern by default. Only frame it as a warning sign if BB flag in METRICS is YES.`
+  ? `Morning rules: last_night leads with the quality split (score, hours, deep, REM) and what it means — not just the numbers. capacity gives a clear load verdict. today_session is exact — name the movement, load, and location; it is the PLAN for today, never state or imply it is already done. CHECK SESSION NOTES FIRST: if a recent note (especially one from yesterday) explicitly states a plan for today — e.g. "doing Lift B tomorrow" logged the day before — that stated plan governs today_session; only fall back to the default cycle-day recommendation in SESSION below if no note addresses today. If off work drop all station/shift/call refs and use home/gym framing. this_week is one sharp read of the current 6-day cycle's MINIMUMS, using the exact THIS CYCLE facts in METRICS (which minimum is done, which is open); a done minimum is named as a win, an open one as the next easy window, and days without a session are never counted against him. tomorrow previews the session type and the key metric threshold — check SESSION NOTES for an explicit stated plan for tomorrow first and use it over the default TOMORROW block if present. spo2_note: his apnea is positional and treated with CPAP; mention SpO2 only if there is a specific action for today; never explain the problem at length.${isNoWake ? ' Wake BB unavailable — use readiness/HRV instead.' : ''}${isNoSlp ? ' Sleep data unavailable — do not cite sleep score or hours as fact.' : ''} BB: wake BB drives today's session tier — normal context, not a concern by default. Only frame it as a warning sign if BB flag in METRICS is YES.`
   : `Evening rules: headline states his condition right now. note flows as prose. CRITICAL — obey SESSION STATUS TODAY exactly: if COMPLETED, open by acknowledging the session he did today — say "today", never "this morning" or any other specific time of day, since the session may have been logged at any point in the day. A completed day is DONE, full stop — this applies identically whether it was the day's default/nominal session or a shifted one. Do NOT suggest, reference, or imply there's still time tonight for the SESSION field's default recommendation below, or for any additional training — the SESSION field describes what the cycle nominally called for, not an outstanding task; once something is logged, it is moot and must not be mentioned as pending. If NOT LOGGED, you must NOT claim or imply he trained — say plainly the session isn't logged, then decide based on bb_current (his state right now): if bb_current is reasonable, give a brief "if you can still get it in tonight" nudge with the specific session; if bb_current is low enough that training would dig into reserves (roughly under 30), recommend shifting it to tomorrow instead. Never infer completion from the recommendation card. Then name the single biggest recovery lever for tonight, preview tomorrow's session and BB threshold — CHECK SESSION NOTES FIRST for an explicit plan he stated for tomorrow (e.g. deciding today to shift a lift to tomorrow); if one exists, preview THAT as tomorrow's plan instead of the default TOMORROW block given below — and close with one concrete bedtime action. If returning to shift tomorrow, call it out explicitly. spo2_note: only if actionable tonight, never a lengthy explanation. BB: use bb_current as his state right now — bb_wake was the morning starting point and drives workout tiers only. A same-day wake-to-current dip is normal after activity and should NOT be called out by default. Only mention a BB concern, and only then, if BB flag in METRICS is YES — use the given reason, don't invent your own.`}
 
-No motivational filler. No generic advice. Write like you have been coaching him for months.`;
+BLOCK 4 OVERRIDE (wins over anything above that conflicts): the cycle-day session in SESSION is an optional suggestion, not an obligation. If nothing is logged today, do not call it missed and do not push a late session; at most name which minimum is still open and the easiest window for it. If he is home on leave, do not send him to the station gym. Quote lift loads exactly as given in LIFT WEIGHTS. In the evening note the concrete bedtime action is usually the CPAP mask (weakest nights: the night before a tour and Cycle Day 5) or the 22:45–23:00 home bedtime. If an exam date is set, one short clause on study is welcome; otherwise leave it alone.
+
+No motivational filler. No generic advice. No guilt. Write like you have been coaching him for months.`;
 
   const userMsg = `${ctx.offWorkCtx ? `🚫 SCHEDULE OVERRIDE — READ BEFORE ANYTHING ELSE: ${ctx.offWorkCtx}\n\n` : ''}${ctx.profile}
 
@@ -4479,7 +4779,7 @@ LIFT HISTORY: ${ctx.liftHistory}
 
 RUN STATUS: ${ctx.runStatus}
 
-PRINCIPLE: Body Battery over schedule. Sleep over training. Longevity is the goal.`;
+PRINCIPLE: Baby and exam first. Minimums count as wins. Sleep over training, cardio over lifting when recovery is scarce. Longevity is the goal.`;
 
   try {
     const raw  = await askClaude(systemPrompt, userMsg, 500);
@@ -4688,10 +4988,10 @@ function renderTrends(data) {
   if(vo2 !== null) {
     document.getElementById('vo2-trend-val').textContent  = vo2;
     const el = document.getElementById('vo2-trend-val');
-    el.style.color = vo2>=38?'var(--green)':vo2>=36?'var(--cardio)':'var(--lift)';
+    el.style.color = vo2>39.5?'var(--green)':'var(--cardio)';
     document.getElementById('vo2-trend-badge').innerHTML  = makeBadge(
-      vo2>=38?'↑ At target':vo2>=36?'→ Approaching':'↓ Below target',
-      vo2>=38?'badge-green':vo2>=36?'badge-yellow':'badge-red'
+      vo2>39.5?'↑ Above 39.5':'→ Goal: above 39.5',
+      vo2>39.5?'badge-green':'badge-yellow'
     );
     if(vo2Row?.date) {
       const daysSince = Math.round((new Date()-new Date(vo2Row.date+'T12:00:00'))/86400000);
@@ -4703,11 +5003,55 @@ function renderTrends(data) {
     }
   }
 
+  renderBlockGoals(vo2);
+
   // ── Weight trend ───────────────────────────────────────
   renderWeightChart();
 
   // ── Pattern insights ───────────────────────────────────
   renderInsights(daily);
+}
+
+// ── Block 4 goals card ─────────────────────────────────────
+function minimumsByCycle() {
+  const out = [];
+  if(todayMidnight() < BLOCK_START) return out;
+  const cur = Math.min(getWeekNum(), WEEK_TOTAL), start0 = isoOfDate(BLOCK_START);
+  for(let c = 1; c <= cur; c++) {
+    let run = false, lift = false;
+    for(let k = 0; k < 6; k++) {
+      const ds = addDaysISO(start0, (c-1)*6 + k);
+      if(ds > todayISO()) break;
+      if(isRunLoggedOn(ds)) run = true;
+      const sl = S.getJSON('session_log_' + ds);
+      if(loadLift('liftA', ds) || loadLift('liftB', ds) || (sl && !sl.onDemand && (sl.dayIdx === 0 || sl.dayIdx === 3))) lift = true;
+    }
+    out.push({ c, run, lift, current: c === getWeekNum() });
+  }
+  return out;
+}
+function renderBlockGoals(vo2) {
+  const el = document.getElementById('block-goals-body');
+  if(!el) return;
+  const cycles = minimumsByCycle();
+  const hit = cycles.filter(c => c.run && c.lift).length;
+  const boxes = [];
+  for(let c = 1; c <= WEEK_TOTAL; c++) {
+    const x = cycles[c-1];
+    const both = x && x.run && x.lift, one = x && (x.run || x.lift);
+    const bg = both ? 'var(--green-tint)' : one ? 'var(--cardio-tint)' : 'rgba(255,255,255,.06)';
+    const col = both ? 'var(--green)' : one ? 'var(--cardio)' : 'var(--text3)';
+    const txt = both ? '✓' : one ? (x.run ? '🏃' : '🏋️') : c;
+    boxes.push(`<div style="flex:1;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:${bg};color:${col};${x && x.current ? 'border:1.5px solid rgba(255,255,255,.25)' : ''}">${txt}</div>`);
+  }
+  const row = (label, val) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">${label}</span><span style="font-weight:700;text-align:right">${val}</span></div>`;
+  el.innerHTML = `
+    <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Minimums (one run + one lift) in <strong style="color:var(--text)">${hit}</strong> of ${cycles.length || 0} cycle${cycles.length===1?'':'s'} so far · goal 10 of 12</div>
+    <div style="display:flex;gap:4px;margin-bottom:10px">${boxes.join('')}</div>
+    ${row('Nicotine', `cap ${getNicGoal(todayISO())}/day · 0 by ${fmtShortDate(nicSchedule()[nicSchedule().length-1].from)}`)}
+    ${row('CPAP', '70% of nights at 4 h+ (machine report)')}
+    ${row('Strength', 'hold · no numeric targets')}
+    ${row('VO₂', (vo2 !== null && vo2 !== undefined ? vo2 + ' · ' : '') + 'goal above 39.5')}`;
 }
 
 function renderWeightChart() {
@@ -4861,6 +5205,8 @@ async function init() {
   } catch(e) {
     console.error('Init error:', e);
     showDataNote(`⚠️ Load failed — ${e.message}`);
+  } finally {
+    step('initNudges', initNudges); // after the Garmin load so a run logged elsewhere is already counted
   }
 }
 
@@ -5183,10 +5529,62 @@ let nicDateOffset = 0;
 
 function nicTargetDate() { return offsetISO(-nicDateOffset); }
 
+// Block 4 step-down (reset Dec 13, 2026): hold 12/day through the newborn weeks, then
+// −2/day each week. Dates before the reset keep the old monthly goals so history reads
+// the way it did when it was logged.
+const NIC_RESET = '2026-12-13';
+const NIC_STEPS = [
+  { from:'2026-12-13', cap:12 },
+  { from:'2027-01-15', cap:10 },
+  { from:'2027-01-22', cap:8  },
+  { from:'2027-01-29', cap:6  },
+  { from:'2027-02-05', cap:4  },
+  { from:'2027-02-12', cap:2  },
+  { from:'2027-02-19', cap:0  },
+];
+const NIC_PATCH_OFF_AFTER_ZERO_DAYS = 14; // 7 mg day patch comes off ~2 weeks after reaching 0
+
+// Repeat-step rule: if the 7 days before a step-down had 3+ days over the cap, that step
+// is held one more week (and everything after it moves a week). Past boundaries are
+// re-derived from the logs each time, so it needs no stored state.
+let _nicSched = null;
+function nicSchedule() {
+  if(_nicSched && _nicSched.day === todayISO()) return _nicSched.steps;
+  const today = todayISO();
+  let delay = 0;
+  const steps = NIC_STEPS.map((st, i) => {
+    if(i === 0) return { ...st, held:0 };
+    let from = addDaysISO(st.from, delay), held = 0;
+    while(from <= today && held < 8) {
+      let over = 0;
+      for(let k = 1; k <= 7; k++) {
+        const e = S.getJSON('nic_' + addDaysISO(from, -k));
+        if(e && (e.lozenges || 0) > NIC_STEPS[i-1].cap) over++;
+      }
+      if(over < 3) break;
+      from = addDaysISO(from, 7); delay += 7; held++;
+    }
+    return { from, cap: st.cap, held };
+  });
+  _nicSched = { day: today, steps };
+  return steps;
+}
+function nicStepIdx(dateStr) {
+  const steps = nicSchedule();
+  let idx = 0;
+  steps.forEach((st, i) => { if(dateStr >= st.from) idx = i; });
+  return idx;
+}
+function nicPatchOn(dateStr) {
+  const steps = nicSchedule(), zero = steps[steps.length - 1];
+  return dateStr < addDaysISO(zero.from, NIC_PATCH_OFF_AFTER_ZERO_DAYS);
+}
+
 function getNicGoal(dateStr) {
+  if(dateStr >= NIC_RESET) return nicSchedule()[nicStepIdx(dateStr)].cap;
   const d = new Date(dateStr+'T12:00:00');
   const y = d.getFullYear(), m = d.getMonth()+1;
-  if(y > 2026) return 0; // Jan 2027 onward
+  if(y > 2026) return 0;
   if(y===2026 && m === 12) return 3;
   if(y===2026 && m === 11) return 5;
   if(y===2026 && m === 10) return 10;
@@ -5241,13 +5639,67 @@ function applyNicStreakRestore() {
 }
 
 function getNicPhaseLabel(dateStr) {
-  const goal = getNicGoal(dateStr);
-  if(goal === 0)  return 'Phase 6 · Jan 2027 · 0 lozenges · No patch';
-  if(goal === 3)  return 'Phase 5 · Dec 2026 · 3 lozenges · 7mg patch';
-  if(goal === 5)  return 'Phase 4 · Nov 2026 · 5 lozenges · 7mg patch';
-  if(goal === 10) return 'Phase 3 · Oct 2026 · 10 lozenges · 7mg patch';
-  if(goal === 15) return 'Phase 2 · Jul–Sep 2026 · 15 lozenges · 14mg patch';
-  return 'Phase 1 · Jun 2026 · 24 lozenges · 21mg patch';
+  if(dateStr < NIC_RESET) return `Earlier plan · ${getNicGoal(dateStr)} lozenges/day`;
+  const steps = nicSchedule(), i = nicStepIdx(dateStr), st = steps[i], next = steps[i+1];
+  const patch = nicPatchOn(dateStr) ? '7 mg day patch' : 'no patch';
+  let label = i === 0 ? `Holding at ${st.cap}/day through the newborn weeks` : `Step ${i} of ${steps.length-1} · ${st.cap}/day`;
+  if(next) {
+    label += ` · next: ${next.cap} from ${fmtShortDate(next.from)}`;
+    if(next.held) label += ` (holding this step ${next.held} extra week${next.held>1?'s':''})`;
+  } else {
+    label += ` · patch off ${fmtShortDate(addDaysISO(st.from, NIC_PATCH_OFF_AFTER_ZERO_DAYS))}`;
+  }
+  return `${label} · ${patch}`;
+}
+
+// Days over the cap in the last 7 logged-or-not days (blank days don't count either way).
+function nicOverCapDays7() {
+  let over = 0;
+  for(let i = 0; i < 7; i++) {
+    const ds = offsetISO(-i), e = S.getJSON('nic_' + ds);
+    if(e && (e.lozenges || 0) > getNicGoal(ds)) over++;
+  }
+  return over;
+}
+
+// ── Today: one-tap lozenge counter ────────────────────────
+// A day with no entry stays blank (shown as —), never 0, until the first tap.
+function quickNic(delta) {
+  const ds = todayISO();
+  const ex = S.getJSON('nic_' + ds);
+  const cur = ex ? (ex.lozenges || 0) : 0;
+  if(!ex && delta < 0) return; // blank stays blank; a true zero is logged on the Nicotine page
+  const lozenges = Math.max(0, Math.min(60, cur + delta));
+  S.setJSON('nic_' + ds, {
+    lozenges,
+    patchNight: ex ? !!ex.patchNight : false,
+    patchDay:   ex ? !!ex.patchDay   : nicPatchOn(ds),
+    date: ds, savedAt: new Date().toISOString(),
+  });
+  _nicSched = null;
+  renderNicQuick();
+  if(currentPage === 'nic') renderNicPage();
+  syncNudgeState();
+}
+function renderNicQuick() {
+  const el = document.getElementById('nic-quick-card');
+  if(!el) return;
+  const ds = todayISO(), ex = S.getJSON('nic_' + ds), cap = getNicGoal(ds);
+  const val = ex ? (ex.lozenges || 0) : null;
+  const color = val === null ? 'var(--text3)' : val > cap ? 'var(--orange)' : 'var(--green)';
+  const sub = val === null ? `Cap ${cap} today · tap + as you go`
+    : val > cap ? `${val - cap} over the cap of ${cap}. Logged is what counts`
+    : val === cap ? `At the cap of ${cap}` : `${cap - val} under the cap of ${cap}`;
+  const btn = 'width:44px;height:44px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-size:22px;font-weight:700;cursor:pointer';
+  el.innerHTML = `<div class="card" style="margin-bottom:0;padding:10px 14px;display:flex;align-items:center;gap:12px">
+    <div style="flex:1;min-width:0" onclick="showPage('nic')">
+      <div style="font-size:13px;font-weight:700">Lozenges today</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px">${sub}</div>
+    </div>
+    <button style="${btn}" onclick="quickNic(-1)" aria-label="One fewer lozenge">−</button>
+    <div style="font-size:26px;font-weight:800;min-width:34px;text-align:center;color:${color}">${val === null ? '—' : val}</div>
+    <button style="${btn};background:var(--green);color:#0D0F14;border-color:var(--green)" onclick="quickNic(1)" aria-label="One more lozenge">+</button>
+  </div>`;
 }
 
 function switchNicDate(offset) {
@@ -5274,9 +5726,9 @@ function updateNicBadge() {
   const el   = document.getElementById('nic-lozenge-badge-wrap');
   if(!el) return;
   const diff = goal - loz;
-  const label = loz > goal  ? `${loz - goal} over goal · goal ${goal}` :
-                loz === goal ? `At goal · ${goal}/day` :
-                               `${diff} under goal · goal ${goal}`;
+  const label = loz > goal  ? `${loz - goal} over the cap · cap ${goal}` :
+                loz === goal ? `At the cap · ${goal}/day` :
+                               `${diff} under the cap · cap ${goal}`;
   el.innerHTML = `<span class="badge ${cls}" style="font-size:10px">${label}</span>`;
 }
 
@@ -5294,6 +5746,9 @@ function saveNic() {
   nicState.patchDay   = document.getElementById('nic-patch-day')?.checked   || false;
   const entry = { ...nicState, date:nicTargetDate(), savedAt:new Date().toISOString() };
   S.setJSON('nic_' + nicTargetDate(), entry);
+  _nicSched = null;
+  renderNicQuick();
+  syncNudgeState();
   const chip = document.getElementById('nic-saved-chip');
   if(chip){ chip.style.display='block'; setTimeout(()=>chip.style.display='none', 2500); }
   showToast('Nicotine log saved ✓');
@@ -5305,7 +5760,7 @@ function populateNicForm(dateStr) {
   const ex = S.getJSON('nic_' + dateStr);
   nicState = ex
     ? { lozenges:ex.lozenges||0, patchNight:!!ex.patchNight, patchDay:!!ex.patchDay }
-    : { lozenges:0, patchNight:false, patchDay:false };
+    : { lozenges:0, patchNight:false, patchDay:nicPatchOn(dateStr) };
   const lv = document.getElementById('nic-lozenge-val'); if(lv) lv.textContent = nicState.lozenges;
   const pn = document.getElementById('nic-patch-night'); if(pn) pn.checked = nicState.patchNight;
   const pd = document.getElementById('nic-patch-day');   if(pd) pd.checked = nicState.patchDay;
@@ -5335,7 +5790,7 @@ function renderNicStreak() {
     sv.style.color = streak >= 7 ? 'var(--green)' : streak >= 3 ? 'var(--cardio)' : 'var(--text2)';
   }
   const gb = document.getElementById('nic-goal-badge');
-  if(gb) gb.innerHTML = makeBadge(`Goal: ${goal}/day`, 'badge-orange');
+  if(gb) gb.innerHTML = makeBadge(`Cap: ${goal}/day`, 'badge-orange');
   const pn = document.getElementById('nic-phase-note');
   if(pn) pn.textContent = getNicPhaseLabel(today);
 }
@@ -5349,6 +5804,174 @@ function renderNicPage() {
   populateNicForm(todayISO());
   updateNicDateSub();
   renderNicStreak();
+}
+
+// ══════════════════════════════════════════════════════════
+//  NUDGES — in-app popup + optional system notifications
+//  No server: the page works out the next 10 days of nudges from what is logged and
+//  hands them to the service worker (Cache API). On Android Chrome with the app
+//  installed, Periodic Background Sync wakes the worker a few times a day and it shows
+//  the one that fits; everywhere else the popup appears when the app is opened.
+//  Wording rule for this block: invitations and wins only, never a miss.
+// ══════════════════════════════════════════════════════════
+const NUDGE_CACHE = 'nam-nudge-state', NUDGE_URL = './__nudge_state.json';
+function nudgesEnabled() { return S.get('nudges') !== '0'; }      // in-app popup: on unless turned off
+function nudgePart(d = new Date()) {
+  const m = d.getHours() * 60 + d.getMinutes();
+  if(m >= 7*60 && m < 17*60) return 'day';
+  if(m >= 17*60 && m < 21*60 + 30) return 'evening';
+  return null;                                                     // quiet hours — newborn house
+}
+function nudgeFor(ds, part) {
+  const ci = cycleIdxFor(ds), cs = addDaysISO(ds, -ci);
+  const sameCycle = cs === cycleStartISO();
+  const runOpen   = sameCycle ? !runDoneThisCycle()  : true;
+  const liftOpen  = sameCycle ? !liftDoneThisCycle() : true;
+  const liftName  = sameCycle ? (liftDueThisCycle() === 'liftA' ? 'Lift A' : 'Lift B') : 'This cycle’s lift';
+  const exam = getExamDate() ? daysBetweenISO(ds, getExamDate()) : null;
+  const examMsg = (exam !== null && exam >= 0 && exam <= 30)
+    ? { id:`exam_${ds}`, title: exam === 0 ? 'Exam day' : `Exam in ${exam} day${exam===1?'':'s'}`, body: exam === 0 ? 'You’ve put the minutes in. Go get it.' : 'Ten phone minutes of study while the baby sleeps is a real session.', action:null }
+    : null;
+  if(part === 'day') {
+    const runMsg = { id:`run_${ds}`, title:'Run’s still open', action:'session',
+      body: ci === 5 ? 'Last day of the cycle. Twenty easy minutes from the door still makes it a win, stroller and all.'
+                     : 'Twenty easy minutes from the door counts. Stroller is fine, pace doesn’t matter.' };
+    if(!runOpen && !liftOpen)
+      return examMsg || { id:`done_${cs}`, title:'Cycle minimums done ✓', body:'Run and lift are both banked. Anything else this cycle is a bonus.', action:null };
+    if(ci === 0) return { id:`kick_${cs}`, title:'New cycle', body:'One easy run from the door and one short lift. That’s the whole job for the next six days.', action:'session' };
+    if(ci === 1) return examMsg;
+    if(runOpen && (ci === 2 || ci === 4 || ci === 5 || !liftOpen)) return runMsg;
+    if(liftOpen) return { id:`lift_${ds}`, title:`${liftName} is open`, body:'Three main lifts, 3×5, about 30 minutes. The weights are already worked out.', action:'lift' };
+    return null;
+  }
+  if(part === 'evening') {
+    const cap = getNicGoal(ds);
+    const logged = !!S.getJSON('nic_' + ds);
+    const nicLine = logged ? '' : ` One number before bed: today’s lozenges (cap ${cap}).`;
+    const tourTomorrow = isWorkDay(addDaysISO(ds, 1));
+    if(tourTomorrow || ci === 4)
+      return { id:`cpap_${ds}`, title:'Mask on tonight', action: logged ? null : 'nic',
+        body:`${tourTomorrow ? 'The night before a tour' : 'Day 5'} is where the CPAP slips. Mask on, and back on if it comes off.${nicLine}` };
+    if(!logged) return { id:`nic_${ds}`, title:'One number before bed', body:`Today’s lozenges (cap ${cap}). Logging it is the win, whatever the number.`, action:'nic' };
+    return null;
+  }
+  return null;
+}
+function nudgeShown() { return S.getJSON('nudge_shown') || []; }
+function markNudgeShown(id) { S.setJSON('nudge_shown', [...nudgeShown().filter(x => x !== id), id].slice(-60)); }
+
+// Hand the plan to the service worker. Safe to call often; fails quietly without Cache API.
+async function syncNudgeState() {
+  try {
+    if(!('caches' in window)) return;
+    const cache = await caches.open(NUDGE_CACHE);
+    let prev = null;
+    try { const r = await cache.match(NUDGE_URL); if(r) prev = await r.json(); } catch(e) {}
+    (prev?.shown || []).forEach(id => { if(!nudgeShown().includes(id)) markNudgeShown(id); });
+    const plan = [];
+    for(let i = 0; i < 10; i++) ['day','evening'].forEach(part => {
+      const ds = offsetISO(i), n = nudgeFor(ds, part);
+      if(n) plan.push({ date:ds, part, id:n.id, title:n.title, body:n.body });
+    });
+    const state = { enabled: S.get('nudges_system') === '1', plan, shown: nudgeShown(), at: new Date().toISOString() };
+    await cache.put(NUDGE_URL, new Response(JSON.stringify(state), { headers:{'Content-Type':'application/json'} }));
+  } catch(e) { console.warn('nudge sync', e); }
+}
+
+function showNudgePopup(n) {
+  const el = document.getElementById('nudge-card');
+  if(!el || !n) return;
+  const act = n.action === 'lift' ? ['Open the lift', "openDueLift()"]
+            : n.action === 'session' ? ['See the options', "showPage('session')"]
+            : n.action === 'nic' ? ['Log it', "showPage('nic')"] : null;
+  el.style.cssText = 'display:block;position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:900;margin:0;max-width:560px;margin-left:auto;margin-right:auto';
+  el.innerHTML = `<div class="card" role="status" style="margin:0;border:1px solid rgba(0,230,118,.45);box-shadow:0 10px 30px rgba(0,0,0,.55);padding:14px 16px">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div style="font-size:15px;font-weight:800;color:var(--green)">${esc(n.title)}</div>
+      <button onclick="hideNudgePopup()" aria-label="Dismiss" style="background:none;border:none;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;padding:0 2px">✕</button>
+    </div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.5;margin-top:4px">${esc(n.body)}</div>
+    ${act ? `<button onclick="hideNudgePopup();${act[1]}" style="margin-top:10px;background:var(--green);color:#0D0F14;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer">${act[0]}</button>` : ''}
+  </div>`;
+}
+function hideNudgePopup() {
+  const el = document.getElementById('nudge-card');
+  if(el) { el.style.display = 'none'; el.innerHTML = ''; }
+}
+// Once per part of the day, on open or when the app comes back to the front.
+function maybeShowNudge() {
+  if(!nudgesEnabled()) return;
+  const part = nudgePart();
+  if(!part) return;
+  const n = nudgeFor(todayISO(), part);
+  if(!n || nudgeShown().includes(n.id)) return;
+  if(!document.getElementById('first-run').classList.contains('hidden')) return;
+  markNudgeShown(n.id);
+  showNudgePopup(n);
+  syncNudgeState();
+}
+function initNudges() {
+  syncNudgeState();
+  setTimeout(maybeShowNudge, 1200);
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') { renderOffWorkStrip(); renderRunBadge(); renderNicQuick(); maybeShowNudge(); }
+});
+
+async function nudgeBackgroundSupport() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if(!('periodicSync' in reg)) return 'none';
+    const st = await navigator.permissions.query({ name:'periodic-background-sync' });
+    return st.state === 'granted' ? 'granted' : 'not-installed';
+  } catch(e) { return 'none'; }
+}
+async function toggleNudges() {
+  const sysOn = S.get('nudges_system') === '1';
+  if(sysOn) {
+    S.set('nudges_system', '0');
+    try { const reg = await navigator.serviceWorker.ready; if('periodicSync' in reg) await reg.periodicSync.unregister('nam-nudge'); } catch(e) {}
+    showToast('Phone notifications off');
+  } else {
+    if(!('Notification' in window)) { showToast('This browser has no notifications; the in-app popup still works'); return; }
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted') { showToast('Notifications are blocked for this app in the browser settings'); updateNudgeSettingsUI(); return; }
+    S.set('nudges_system', '1');
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if('periodicSync' in reg) await reg.periodicSync.register('nam-nudge', { minInterval: 3 * 60 * 60 * 1000 });
+    } catch(e) { console.warn('periodicSync', e); }
+    showToast('Phone notifications on ✓');
+  }
+  await syncNudgeState();
+  updateNudgeSettingsUI();
+}
+function toggleNudgePopups() {
+  S.set('nudges', nudgesEnabled() ? '0' : '1');
+  updateNudgeSettingsUI();
+}
+async function updateNudgeSettingsUI() {
+  const btn = document.getElementById('nudge-toggle-btn'), st = document.getElementById('nudge-status');
+  if(!btn || !st) return;
+  const sysOn = S.get('nudges_system') === '1' && ('Notification' in window) && Notification.permission === 'granted';
+  btn.textContent = sysOn ? 'Phone notifications: on' : 'Turn on phone notifications';
+  const bg = await nudgeBackgroundSupport();
+  const bgLine = !sysOn ? 'Phone notifications are off.'
+    : bg === 'granted' ? 'Phone notifications on: this device can deliver them with the app closed, a few times a day at most (Android decides the exact time).'
+    : bg === 'not-installed' ? 'Phone notifications on, but background delivery needs the app installed to the home screen from Chrome on Android.'
+    : 'Phone notifications on, but this browser can’t deliver them while the app is closed (iPhone and desktop need a push server). You’ll still get the popup on open.';
+  st.innerHTML = `In-app popup on open: <a href="#" onclick="toggleNudgePopups();return false" style="color:var(--swim)">${nudgesEnabled() ? 'on' : 'off'}</a> (tap to change). ${bgLine} Quiet 21:30–07:00. At most one in the day and one in the evening.`;
+}
+async function testNudge() {
+  const n = nudgeFor(todayISO(), nudgePart() || 'day') || { title:'Nudges are working', body:'Nothing is open right now, so this is just a test.', action:null };
+  closeSettings();
+  showNudgePopup(n);
+  try {
+    if('Notification' in window && Notification.permission === 'granted') {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(n.title, { body:n.body, tag:'nam-nudge', icon:'icon-192.png', badge:'icon-192.png' });
+    }
+  } catch(e) { console.warn('test notification', e); }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -5371,7 +5994,7 @@ function dismissExportNudge() {
 }
 
 // Start
-const BUILD = 'v26 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v27 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -5391,8 +6014,16 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v2.8 · Sheet Dates';
-const UPDATE_NOTES   = `Garmin sheet dates: the sheet now files each day's sleep and readiness on that day's own row, so the app reads them that way. Today's sleep shows on the sleep sparkline as today, and a blank morning readiness reads "not available yet" instead of borrowing yesterday's. HRV trend, baseline and the alcohol/acuity insights now use last night's HRV where the sheet has it, not the weekly average.`;
+const UPDATE_VERSION = 'v3.0 · Block 4 · Newborn block';
+const UPDATE_NOTES   = `Block 4 runs Dec 14 to Feb 23. The job this block is two minimums per cycle: one easy outdoor run and one short lift (three main lifts, 3×5). Today shows both, and everything else is a bonus.
+
+Lift weights restart from the layoff rule: over 14 days off a lift is 90% of the last clean weight, over 28 days is 85%, then +5 per clean session back up.
+
+Nicotine: cap 12 a day through the newborn weeks, then down 2 a week from Jan 15. There is a one-tap lozenge counter on Today.
+
+FMLA leave days are home days. Set the baby's birth date, the exam date and the leave dates in Settings.
+
+New: nudges. A short popup when you open the app, and optional phone notifications (Settings → Nudges).`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
