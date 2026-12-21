@@ -144,9 +144,6 @@ body{
 .brief-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);display:none}
 .brief-btn.unread .brief-dot{display:block}
 .meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.meta-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--text2);min-width:0}
-.meta-line .badge{background:none!important;border:0!important;padding:0!important;font-size:12px;font-weight:600;letter-spacing:0}
-.meta-line>.badge~.badge::before{content:'·';color:var(--text3);margin-right:8px;font-weight:400}
 .meta-link{font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 10px 10px 12px;min-width:0}
@@ -964,10 +961,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <!-- One chip; the rest of the status line is plain text -->
     <div class="meta-row">
       <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
-      <div class="meta-line">
-        <div class="badge badge-gray" id="week-badge">Cycle — of 12</div>
-        <div class="badge badge-gray" id="shift-badge">—</div>
-      </div>
+      <div class="badge badge-gray" id="shift-badge">—</div>
     </div>
     <div id="off-work-strip"></div>
 
@@ -1422,13 +1416,8 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
           <div><div class="form-hint" style="margin:0 0 4px">Day normally worked</div>
             <select class="form-input" id="s-leave-workday"><option value="1">Tour day 1</option><option value="2">Tour day 2</option></select></div>
         </div>
-        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day from the Today page.</div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Off work until</label>
-        <input class="form-input" type="date" id="s-offwork">
-        <div class="form-hint">Sick or vacation: pick the day you are back on shift. Clear the field to cancel. It also clears itself after that day.</div>
+        <div style="margin-top:10px"><div class="form-hint" style="margin:0 0 4px">Back at work (after sick days or time off)</div><input class="form-input" type="date" id="s-offwork"></div>
+        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day from the Today page. Back at work is for a short stretch off (sick, vacation): clear it to cancel, and it clears itself after that day.</div>
       </div>
 
       <div class="form-group">
@@ -2202,7 +2191,6 @@ function renderStaticUI() {
   };
   cycleBadge.style.cssText = `background:${tintMap[day.color]||'rgba(255,255,255,.08)'};color:${day.color};border:1px solid ${day.color}40`;
 
-  document.getElementById('week-badge').textContent = `Cycle ${week} of ${WEEK_TOTAL}`;
   document.getElementById('shift-badge').textContent = shiftBadgeFor(todayISO());
 
   // Compact session chip
@@ -6818,9 +6806,9 @@ let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
 const UPDATE_VERSION = 'v3.6 · Calmer Today';
-const UPDATE_NOTES   = `The top of Today is down to one line: the cycle and one status (shift, or leave with its end date). "On leave" no longer shows twice, and the run badge is gone because the minimums card already says it, with the days left in orange.
+const UPDATE_NOTES   = `The top of Today is two pills: the cycle day and one status (shift, or leave with its end date). "On leave" no longer shows twice, and the run badge is gone because the minimums card already says it, with the days left in orange.
 
-The baby and exam tags left Today. The dates stay in Settings for the coach note. "Set off-work period" moved to Settings as "Off work until".`;
+"Cycle N of 12" now lives on Trends. The baby and exam tags left Today; the dates stay in Settings for the coach note. "Set off-work period" moved into Settings under FMLA leave as "Back at work".`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
