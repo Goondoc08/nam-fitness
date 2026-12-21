@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NAM Fitness">
-<meta name="theme-color" content="#0D0F14">
+<meta name="theme-color" content="#14181F">
 <link rel="manifest" href="manifest.json">
 <title>NAM Fitness</title>
 <style>
@@ -16,32 +16,40 @@
 /* ── Design tokens ───────────────────────────────────────── */
 :root{
   /* Backgrounds */
-  --bg:        #181C24;
-  --card:      #1F2430;
-  --card2:     #262D3A;
+  --bg:        #14181F;
+  --card:      #1C222C;
+  --card2:     #252D39;
   --border:    rgba(255,255,255,.09);
   --border2:   rgba(255,255,255,.16);
 
   /* Text */
-  --text:      #F0F2F6;
-  --text2:     #8B909A;
-  --text3:     #555A66;
+  --text:      #EEF0F3;
+  --text2:     #A9B0BC;
+  --text3:     #8B93A1;
 
   /* Palette */
-  --lift:      #FF3366;
-  --cardio:    #FFE600;
-  --swim:      #00E5FF;
-  --mobility:  #B026FF;
-  --orange:    #FF6B00;
-  --green:     #00E676;
+  /* Session colours: a dot, a bar or an icon chip beside the name, never a fill */
+  --lift:      #EC7C98;
+  --cardio:    #E6C24C;
+  --swim:      #58C0D0;
+  --mobility:  #A99AE6;
+  /* Status colours: always paired with words (good, caution, alert) */
+  --green:     #7FC493;
+  --orange:    #F3A24E;
+  --alert:     #F27269;
+  /* One accent, for the primary action on a screen */
+  --accent:    #F07A52;
+  --onaccent:  #14181F;
 
-  /* Tints (15% opacity on dark) */
-  --lift-tint:     rgba(255,51,102,.15);
-  --cardio-tint:   rgba(255,230,0,.12);
-  --swim-tint:     rgba(0,229,255,.12);
-  --mobility-tint: rgba(176,38,255,.15);
-  --orange-tint:   rgba(255,107,0,.15);
-  --green-tint:    rgba(0,230,118,.12);
+  /* Tints */
+  --lift-tint:     rgba(236,124,152,.15);
+  --cardio-tint:   rgba(230,194,76,.13);
+  --swim-tint:     rgba(88,192,208,.13);
+  --mobility-tint: rgba(169,154,230,.15);
+  --orange-tint:   rgba(243,162,78,.15);
+  --green-tint:    rgba(127,196,147,.14);
+  --alert-tint:    rgba(242,114,105,.15);
+  --accent-tint:   rgba(240,122,82,.16);
 
   --radius:   14px;
   --font:     -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -113,12 +121,120 @@ body{
   font-size:11px;font-weight:700;letter-spacing:.02em;
 }
 .badge-green  {background:var(--green-tint);color:var(--green)}
-.badge-yellow {background:var(--cardio-tint);color:#FFE600}
-.badge-red    {background:var(--lift-tint);color:var(--lift)}
+.badge-yellow {background:var(--cardio-tint);color:var(--cardio)}
+.badge-red    {background:var(--alert-tint);color:var(--alert)}
 .badge-blue   {background:var(--swim-tint);color:var(--swim)}
 .badge-purple {background:var(--mobility-tint);color:var(--mobility)}
 .badge-orange {background:var(--orange-tint);color:var(--orange)}
 .badge-gray   {background:rgba(255,255,255,.08);color:var(--text2)}
+
+
+/* ── Today (v3.2) ────────────────────────────────────────── */
+.today-stack{display:flex;flex-direction:column;gap:12px}
+.today-stack .card{margin-bottom:0}
+.top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px}
+.top-actions .gear-btn{margin-left:0}
+.brief-btn{
+  position:relative;height:38px;padding:0 13px 0 11px;border-radius:10px;
+  border:1px solid var(--border);background:var(--card);color:var(--text2);
+  font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;
+}
+.brief-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brief-btn.unread{color:var(--text)}
+.brief-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);display:none}
+.brief-btn.unread .brief-dot{display:block}
+.meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--text2);min-width:0}
+.meta-line .badge{background:none!important;border:0!important;padding:0!important;font-size:12px;font-weight:600;letter-spacing:0}
+.meta-line>.badge~.badge::before{content:'·';color:var(--text3);margin-right:8px;font-weight:400}
+.meta-link{font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 10px 10px 12px;min-width:0}
+.tile-label{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+.tile-row{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
+.tile-num{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.ico-chip{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-tint);color:var(--accent)}
+.ico-chip svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile .ico-chip{width:30px;height:30px;border-radius:9px}
+.tile .ico-chip svg{width:17px;height:17px}
+.tile-note{font-size:11px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text2)}
+.sess-card{border-radius:16px;padding:14px;overflow:hidden}
+.sess-head{display:flex;align-items:center;gap:12px;cursor:pointer}
+.sess-ico{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--card2);color:var(--text3)}
+.sess-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mini-label{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text2)}
+.sess-name{font-size:18px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-opt{font-size:12px;color:var(--text2);margin-top:2px}
+.btn-start{height:44px;padding:0 16px 0 18px;border-radius:22px;background:var(--accent);color:var(--onaccent);font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+.btn-start svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.done-pill{height:30px;padding:0 12px;border-radius:15px;background:var(--green-tint);color:var(--green);font-size:12px;font-weight:700;display:inline-flex;align-items:center;flex-shrink:0}
+.sess-divider{height:1px;background:var(--border);margin:12px 0 10px}
+.mins-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.min-item{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.min-ring{width:22px;height:22px;border-radius:50%;flex-shrink:0;border:2px solid var(--text3);display:flex;align-items:center;justify-content:center}
+.min-ring svg{width:12px;height:12px;fill:none;stroke:var(--onaccent);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.min-item.done .min-ring{background:var(--green);border-color:var(--green)}
+.min-item.done .min-ring svg{opacity:1}
+.min-name{font-size:13px;font-weight:700}
+.min-sub{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mins-line{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.5}
+.row-card{border-radius:16px;padding:12px 14px}
+.row-main{display:flex;align-items:center;gap:12px}
+.row-title{font-size:15px;font-weight:800}
+.row-sub{font-size:12px;font-weight:600;margin-top:2px;color:var(--text2)}
+.stepper{display:flex;align-items:center;height:48px;border-radius:14px;background:var(--card2);border:1px solid var(--border);flex-shrink:0}
+.stepper button{width:44px;height:46px;border:none;background:none;color:var(--text);font-size:22px;font-weight:600;cursor:pointer}
+.stepper button.plus{color:var(--accent);font-size:24px;font-weight:700}
+.stepper .val{min-width:34px;text-align:center;font-size:24px;font-weight:800}
+.cap-bar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.cap-track{flex:1;height:6px;border-radius:3px;background:var(--card2);overflow:hidden}
+.cap-track>div{height:100%;border-radius:3px}
+.cap-count{font-size:11px;font-weight:600;color:var(--text2);min-width:44px;text-align:right}
+.btn-soft{height:44px;min-width:104px;padding:0 16px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0;border:1px solid var(--border);background:var(--card2);color:var(--text)}
+.btn-soft.is-done{border-color:transparent;background:var(--green-tint);color:var(--green)}
+.strip-card{border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.strip-card .ico-chip{width:34px;height:34px;border-radius:10px}
+.strip-card .ico-chip svg{width:18px;height:18px}
+.strip-main{flex:1;min-width:0}
+.strip-val{display:flex;align-items:baseline;gap:8px;margin-top:1px;flex-wrap:wrap}
+.strip-val .big{font-size:20px;font-weight:800}
+.strip-val .small{font-size:12px;font-weight:600;color:var(--text2)}
+.strip-foot{font-size:11px;color:var(--text3);margin-top:2px}
+.mini-bars{display:flex;align-items:flex-end;gap:3px;height:26px;width:62px;flex-shrink:0}
+.mini-bars>div{flex:1;border-radius:2px}
+.mini-track{width:62px;height:6px;border-radius:3px;background:var(--card2);overflow:hidden;flex-shrink:0}
+.mini-track>div{height:100%;border-radius:3px;transition:width 1s ease}
+
+/* ── Brief pop-up + Briefs page ─────────────────────────── */
+#brief-overlay{
+  position:fixed;inset:0;background:rgba(8,10,14,.62);z-index:550;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+#brief-overlay.show{opacity:1;pointer-events:all}
+.brief-sheet{
+  background:var(--card);border-radius:26px 26px 0 0;border:1px solid var(--border);border-bottom:none;
+  width:100%;max-width:560px;padding:10px 20px calc(22px + env(safe-area-inset-bottom));
+  max-height:88vh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.35);
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,1,.23,1);
+}
+#brief-overlay.show .brief-sheet{transform:translateY(0)}
+.brief-grip{width:40px;height:4px;border-radius:2px;background:var(--border2);margin:0 auto 14px}
+.brief-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brief-chip{height:28px;padding:0 12px;border-radius:14px;background:var(--accent-tint);color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:inline-flex;align-items:center}
+.brief-x{width:40px;height:40px;border-radius:20px;border:1px solid var(--border);background:var(--card2);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.brief-x svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.brief-body{margin-top:14px;font-size:14px;line-height:1.5}
+.brief-hl{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px}
+.brief-sheet .brief-hl{font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-bottom:12px}
+.brief-sheet .brief-body{font-size:15px}
+.btn-primary{width:100%;height:52px;border-radius:26px;border:none;background:var(--accent);color:var(--onaccent);font:inherit;font-size:16px;font-weight:800;margin-top:16px;cursor:pointer}
+.brief-link{display:block;width:100%;text-align:center;background:none;border:none;font:inherit;font-size:13px;font-weight:600;color:var(--text2);margin-top:10px;padding:8px 0;cursor:pointer}
+.brief-old{border-top:1px solid var(--border);padding:10px 0}
+.brief-old summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;list-style:none}
+.brief-old summary::-webkit-details-marker{display:none}
+.brief-old summary span{font-size:12px;font-weight:600;color:var(--text3)}
+.brief-old .brief-body{margin-top:10px;font-size:14px}
 
 /* ── Bottom nav ──────────────────────────────────────────── */
 .bottom-nav{
@@ -136,7 +252,7 @@ body{
   letter-spacing:.04em;text-transform:uppercase;
   transition:color .15s;
 }
-.nav-btn.active{color:var(--green)}
+.nav-btn.active{color:var(--accent)}
 .nav-btn svg{
   width:22px;height:22px;stroke:currentColor;fill:none;
   stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
@@ -703,176 +819,152 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 ══════════════════════════════════════════════════════════ -->
 <div id="page-today" class="page active">
   <div class="top-bar">
-    <div>
+    <div style="min-width:0">
       <div class="page-title" id="greeting">Good morning, Nicholas</div>
       <div class="page-sub" id="today-date">—</div>
-      <div class="page-sub" id="build-tag" style="color:var(--swim);font-size:11px;margin-top:2px">build —</div>
     </div>
-    <button class="gear-btn" onclick="openSettings()" aria-label="Settings">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <div class="top-actions">
+      <button class="brief-btn" id="brief-btn" onclick="onBriefButton()" aria-label="Brief">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+        Brief<span class="brief-dot" id="brief-dot"></span>
+      </button>
+      <button class="gear-btn" onclick="openSettings()" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="today-stack">
+    <!-- One chip; the rest of the status line is plain text -->
+    <div class="meta-row">
+      <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
+      <div class="meta-line">
+        <div class="badge badge-gray" id="week-badge">Cycle — of 12</div>
+        <div class="badge badge-gray" id="shift-badge">—</div>
+        <div class="badge badge-gray" id="baby-badge" style="cursor:pointer" onclick="openSettings()">👶 —</div>
+        <div class="badge badge-blue" id="exam-badge" style="display:none;cursor:pointer" onclick="openSettings()">—</div>
+        <div class="badge badge-gray" id="run-badge" style="display:none;cursor:pointer" onclick="showPage('session')">—</div>
+        <span class="meta-link" id="run-badge-clear" onclick="event.stopPropagation();clearRunFlagsThisCycle()" style="display:none">not right?</span>
+      </div>
+    </div>
+    <div id="off-work-strip"></div>
+
+    <div id="nudge-card" style="display:none"></div>
+
+    <!-- Export nudge -->
+    <div class="export-nudge" id="export-nudge" style="display:none">
+      <div class="export-nudge-text">📤 New month — export your data for deeper analysis in Claude</div>
+      <div class="export-nudge-actions">
+        <button class="export-nudge-btn" onclick="dismissExportNudge()" style="background:rgba(255,255,255,.08);color:var(--text2)">Later</button>
+        <button class="export-nudge-btn" onclick="exportData()" style="background:var(--swim);color:#0D0F14">Export</button>
+      </div>
+    </div>
+
+    <!-- Data error note -->
+    <div id="data-note" style="display:none;background:var(--orange-tint);border:1px solid rgba(243,162,78,.35);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--orange);line-height:1.6"></div>
+
+    <!-- Three tiles: what the day's decisions hang on -->
+    <div class="tiles">
+      <div class="tile">
+        <div class="tile-label">Readiness</div>
+        <div class="tile-row"><div class="tile-num" id="tr-val">—</div><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg></span></div>
+        <div class="tile-note" id="tr-note">—</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Sleep</div>
+        <div class="tile-row"><div class="tile-num" id="sleep-val">—</div><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></span></div>
+        <div class="tile-note" id="sleep-note">—</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Body battery</div>
+        <div class="tile-row"><div class="tile-num" id="bb-val">—</div><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span></div>
+        <div class="tile-note" id="bb-sub">—</div>
+      </div>
+    </div>
+    <div id="spo2-accum-line" style="display:none;font-size:11px"></div>
+
+    <!-- Session + minimums -->
+    <div class="card sess-card">
+      <div class="sess-head" id="session-status-chip" onclick="showPage('session')">
+        <span class="sess-ico" id="session-chip-dot"></span>
+        <div style="min-width:0;flex:1">
+          <div class="mini-label">Today's session</div>
+          <div class="sess-name" id="session-chip-name">—</div>
+          <div class="sess-opt" id="session-chip-opt">—</div>
+        </div>
+        <div id="session-chip-badge"></div>
+      </div>
+      <div class="sess-divider"></div>
+      <div id="minimums-card"></div>
+    </div>
+
+    <!-- Lozenges -->
+    <div id="nic-quick-card"></div>
+
+    <!-- Stretch -->
+    <div id="stretch-today-chip"></div>
+
+    <!-- Blood pressure strip (shown when there are 3 or more readings) -->
+    <div class="card strip-card" id="bp-trend-card" style="display:none">
+      <span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg></span>
+      <div class="strip-main">
+        <div class="mini-label">Blood pressure <span id="bp-latest-time" style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--text3)"></span></div>
+        <div class="strip-val"><span class="big" id="bp-latest-reading">—</span><span class="small"><span id="bp-latest-pulse"></span> <span id="bp-class-badge"></span></span></div>
+        <div class="strip-foot" id="bp-readings-footer"></div>
+      </div>
+      <div class="mini-bars" id="bp-spark" aria-hidden="true"></div>
+    </div>
+
+    <!-- Weekly intensity strip -->
+    <div class="card strip-card" id="intensity-card">
+      <span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3.5-7-.5 2-1.5 3-3 3 0-3-1-6-4-8 0 4-4 6-4 12 0 4.2 3 7 7.5 7z"/></svg></span>
+      <div class="strip-main">
+        <div class="mini-label">Weekly intensity</div>
+        <div class="strip-val"><span class="big"><span id="intensity-wk-label">—</span><span style="font-size:13px;font-weight:600;color:var(--text2)"> / <span id="intensity-goal-label">150</span> min</span></span><span class="small"><span id="intensity-mod">—</span> mod · <span id="intensity-vig">—</span> vig</span></div>
+      </div>
+      <div class="mini-track"><div id="intensity-wk-bar" style="width:0%;background:var(--accent)"></div></div>
+    </div>
+
+    <!-- Today's activities -->
+    <div class="card" id="activities-card" style="display:none">
+      <div class="card-label">Today's Activities</div>
+      <div id="activities-list"></div>
+    </div>
+  </div>
+
+  <!-- Values that moved to Trends. renderMetrics still fills them; they stay out of sight. -->
+  <div hidden aria-hidden="true">
+    <span id="hrv-val"></span><span id="hrv-badge"></span><span id="vo2-val"></span>
+    <span id="ts-val"></span><span id="ts-badge"></span>
+    <span id="tr-bar"></span><span id="tr-badge"></span><span id="tr-rec"></span>
+    <span id="bb-bar"></span><span id="sleep-badge"></span><span id="sleep-hrs"></span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     BRIEFS PAGE (not in the bottom nav; opened from the Brief button)
+══════════════════════════════════════════════════════════ -->
+<div id="page-briefs" class="page">
+  <div class="top-bar">
+    <div>
+      <div class="page-title">Briefs</div>
+      <div class="page-sub">Today's note, and the earlier ones</div>
+    </div>
+    <button class="gear-btn" onclick="showPage('today')" aria-label="Back to Today">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
-
-  <!-- Cycle + Week badges -->
-  <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-    <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
-    <div class="badge badge-gray" id="week-badge">Cycle — of 12</div>
-    <div class="badge badge-gray" id="shift-badge">—</div>
-    <div class="badge badge-purple" id="baby-badge" style="cursor:pointer" onclick="openSettings()">👶 —</div>
-    <div class="badge badge-blue" id="exam-badge" style="display:none;cursor:pointer" onclick="openSettings()">—</div>
-    <div class="badge badge-gray" id="run-badge" style="display:none;cursor:pointer" onclick="showPage('session')">—</div>
-    <span id="run-badge-clear" onclick="event.stopPropagation();clearRunFlagsThisCycle()" style="display:none;font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer;align-self:center">not right?</span>
-  </div>
-  <div id="off-work-strip" style="margin-bottom:12px"></div>
-
-  <!-- Block 4: per-cycle minimums + one-tap lozenge counter -->
-  <div id="minimums-card" style="margin-bottom:12px"></div>
-  <div id="nic-quick-card" style="margin-bottom:12px"></div>
-  <div id="nudge-card" style="margin-bottom:12px;display:none"></div>
-
-  <!-- Export nudge -->
-  <div class="export-nudge" id="export-nudge" style="display:none">
-    <div class="export-nudge-text">📤 New month — export your data for deeper analysis in Claude</div>
-    <div class="export-nudge-actions">
-      <button class="export-nudge-btn" onclick="dismissExportNudge()" style="background:rgba(255,255,255,.08);color:var(--text2)">Later</button>
-      <button class="export-nudge-btn" onclick="exportData()" style="background:var(--swim);color:#0D0F14">Export</button>
-    </div>
-  </div>
-
-  <!-- Session card placeholder -->
-  <!-- Compact session status -->
-  <div id="session-status-chip" onclick="showPage('session')" style="cursor:pointer;margin-bottom:12px">
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0">
-        <div id="session-chip-dot" style="width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--text3)"></div>
-        <div style="min-width:0">
-          <div id="session-chip-name" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
-          <div id="session-chip-opt" style="font-size:12px;color:var(--text3);margin-top:1px">—</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-        <div id="session-chip-badge"></div>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-      </div>
-    </div>
-  </div>
-
-  <!-- Stretch chip -->
-  <div id="stretch-today-chip" style="margin-bottom:12px"></div>
-
-  <!-- Data error note -->
-  <div id="data-note" style="display:none;background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.35);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--orange);margin-bottom:12px;line-height:1.6"></div>
-
-  <!-- Coaching note placeholder -->
   <div class="card" id="coaching-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div class="card-label" style="color:var(--green);margin-bottom:0" id="coaching-label">Coach's Note</div>
-    </div>
-    <div id="coaching-text">
+    <div class="card-label" style="color:var(--accent)" id="coaching-label">Coach's Note</div>
+    <div id="coaching-text" class="brief-body" style="margin-top:0">
       <div class="skeleton" style="width:100%;height:13px"></div>
       <div class="skeleton" style="width:85%;height:13px;margin-top:6px"></div>
       <div class="skeleton" style="width:60%;height:13px;margin-top:6px"></div>
     </div>
-    <div id="coaching-time" style="font-size:10px;color:var(--text3);margin-top:8px;display:none"></div>
+    <div id="coaching-time" style="font-size:11px;color:var(--text3);margin-top:8px;display:none"></div>
   </div>
-
-  <!-- Row 1: BB + Sleep -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-    <div class="card" style="margin-bottom:0">
-      <div class="card-label">⚡ Body Battery</div>
-      <div style="font-size:36px;font-weight:800;line-height:1" id="bb-val">—</div>
-      <div style="height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin:8px 0;overflow:hidden">
-        <div id="bb-bar" style="height:100%;border-radius:3px;width:0%;transition:width 1s ease"></div>
-      </div>
-      <div style="font-size:11px;color:var(--text3)" id="bb-sub">—</div>
-    </div>
-    <div class="card" style="margin-bottom:0">
-      <div class="card-label">🌙 Sleep</div>
-      <div style="font-size:36px;font-weight:800;line-height:1" id="sleep-val">—</div>
-      <div style="margin-top:8px" id="sleep-badge"></div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px" id="sleep-hrs">— hrs</div>
-      <div id="spo2-accum-line" style="display:none;font-size:11px;margin-top:4px"></div>
-    </div>
-  </div>
-
-  <!-- Row 2: Status + Readiness -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-    <div class="card" style="margin-bottom:0">
-      <div class="card-label">📈 Status</div>
-      <div style="font-size:18px;font-weight:800;margin-top:4px" id="ts-val">—</div>
-      <div style="margin-top:8px" id="ts-badge"></div>
-    </div>
-    <div class="card" style="margin-bottom:0">
-      <div class="card-label">🎯 Readiness</div>
-      <div style="font-size:36px;font-weight:800;line-height:1" id="tr-val">—</div>
-      <div style="height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin:8px 0;overflow:hidden">
-        <div id="tr-bar" style="height:100%;border-radius:3px;width:0%;transition:width 1s ease"></div>
-      </div>
-      <div id="tr-badge" style="margin-top:4px"></div>
-      <div id="tr-rec" style="font-size:11px;color:var(--text3);margin-top:5px"></div>
-    </div>
-  </div>
-
-  <!-- Row 3: HRV + VO2 -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-    <div class="card" style="margin-bottom:0">
-      <div class="card-label">💓 HRV</div>
-      <div style="font-size:36px;font-weight:800;line-height:1" id="hrv-val">—</div>
-      <div style="margin-top:8px" id="hrv-badge"></div>
-      <div style="font-size:11px;color:var(--text3);margin-top:4px">Baseline 33–37ms</div>
-    </div>
-    <div class="card" style="margin-bottom:0">
-      <div class="card-label">🫁 VO₂ Max</div>
-      <div style="font-size:36px;font-weight:800;line-height:1" id="vo2-val">—</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:8px">Target 38</div>
-    </div>
-  </div>
-
-  <!-- BP Trend Card (shown when ≥3 readings) -->
-  <div class="card" id="bp-trend-card" style="display:none;margin-bottom:10px">
-    <div class="card-label">🩺 Blood Pressure</div>
-    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px">
-      <div style="font-size:32px;font-weight:800;line-height:1" id="bp-latest-reading">—</div>
-      <div style="font-size:16px;font-weight:700;color:var(--text3)" id="bp-latest-pulse"></div>
-      <div style="font-size:12px;color:var(--text3);margin-left:auto" id="bp-latest-time"></div>
-    </div>
-    <div id="bp-class-badge" style="margin-bottom:10px"></div>
-    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px">14-Day Systolic</div>
-    <div class="spark-bars" id="bp-spark" style="height:44px;align-items:flex-end;display:flex;gap:3px"></div>
-    <div style="font-size:11px;color:var(--text3);margin-top:8px" id="bp-readings-footer"></div>
-  </div>
-
-  <!-- Row 4: Intensity Minutes (narrow) -->
-  <div class="card" style="margin-bottom:10px;padding:12px 16px" id="intensity-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <div class="card-label" style="margin-bottom:0">🔥 Intensity Minutes</div>
-      <div style="display:flex;align-items:baseline;gap:16px">
-        <div style="text-align:center">
-          <div style="font-size:22px;font-weight:800;line-height:1" id="intensity-mod">—</div>
-          <div style="font-size:10px;color:var(--text3);margin-top:3px;font-weight:600">MODERATE</div>
-        </div>
-        <div style="width:1px;height:28px;background:var(--border)"></div>
-        <div style="text-align:center">
-          <div style="font-size:22px;font-weight:800;line-height:1" id="intensity-vig">—</div>
-          <div style="font-size:10px;color:var(--text3);margin-top:3px;font-weight:600">VIGOROUS</div>
-        </div>
-      </div>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
-      <div style="font-size:10px;color:var(--text3);font-weight:600">Weekly total</div>
-      <div style="font-size:10px;color:var(--text3);font-weight:600"><span id="intensity-wk-label">—</span> / <span id="intensity-goal-label">150</span> min</div>
-    </div>
-    <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden">
-      <div id="intensity-wk-bar" style="height:100%;border-radius:3px;width:0%;transition:width 1s ease;background:var(--cardio)"></div>
-    </div>
-  </div>
-
-  <!-- Today's activities -->
-  <div class="card" id="activities-card" style="display:none">
-    <div class="card-label">Today's Activities</div>
-    <div id="activities-list"></div>
-  </div>
-
+  <div class="card-label" style="margin:18px 2px 4px">Earlier</div>
+  <div id="brief-history"></div>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════
@@ -1340,7 +1432,8 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px">Restore logs from a previously exported JSON file — for moving to a new domain or recovering from a data wipe</div>
       <button class="btn" id="backup-folder-btn" onclick="chooseBackupFolder()" style="width:100%;font-size:13px;background:rgba(0,229,255,.12);color:var(--swim);border:1px solid rgba(0,229,255,.25)">🗂️ Set Auto-Backup Folder</button>
       <div style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px" id="backup-folder-status">Not set — pick a Google Drive–synced folder and a JSON snapshot writes there automatically once a day. Chrome/Edge desktop only.</div>
-      <button class="btn btn-outline btn-sm" onclick="clearAllData()" style="width:100%;font-size:12px;color:var(--lift);border-color:rgba(255,51,102,.3)">Clear all local data</button>
+      <button class="btn btn-outline btn-sm" onclick="clearAllData()" style="width:100%;font-size:12px;color:var(--alert);border-color:rgba(242,114,105,.3)">Clear all local data</button>
+      <div class="form-hint" id="build-tag" style="text-align:center;margin-top:14px">build —</div>
     </div>
   </div>
 </div>
@@ -1486,6 +1579,18 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   </button>
 </nav>
 
+<div id="brief-overlay" onclick="closeBriefModal()">
+  <div class="brief-sheet" role="dialog" aria-label="Brief" onclick="event.stopPropagation()">
+    <div class="brief-grip"></div>
+    <div class="brief-head">
+      <span class="brief-chip" id="brief-modal-chip">Brief</span>
+      <button class="brief-x" onclick="closeBriefModal()" aria-label="Close, read it later"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="brief-body" id="brief-modal-body"></div>
+    <button class="btn-primary" onclick="ackBrief(true)">Got it</button>
+    <button class="brief-link" onclick="closeBriefModal();showPage('briefs')">Past briefs</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div id="update-modal-overlay">
   <div id="update-modal-card">
@@ -1864,8 +1969,8 @@ function regenCoachingNote(period) {
   // Update button states
   updateRegenButtons();
   closeSettings();
-  // Switch to Today tab and regenerate
-  showPage('today');
+  // Show the Briefs page while it regenerates
+  showPage('briefs');
   generateDailyBrief(true);
   showToast(`Regenerating ${period} note…`);
 }
@@ -2036,21 +2141,18 @@ function makeBadge(text, cls) {
   return `<span class="badge ${cls}">${text}</span>`;
 }
 function bbColor(v) {
-  return v >= 50 ? 'var(--green)' : v >= 35 ? 'var(--cardio)' : v >= 20 ? 'var(--orange)' : 'var(--lift)';
+  return v >= 50 ? 'var(--green)' : v >= 20 ? 'var(--orange)' : 'var(--alert)';
 }
 function bbBadgeClass(v) {
-  return v >= 50 ? 'badge-green' : v >= 35 ? 'badge-yellow' : v >= 20 ? 'badge-orange' : 'badge-red';
+  return v >= 50 ? 'badge-green' : v >= 20 ? 'badge-orange' : 'badge-red';
 }
 function trColor(v) {
   // Garmin 5-tier training readiness scale
-  if(v >= 80) return '#4FC3F7';        // Prime — sky blue
-  if(v >= 60) return 'var(--green)';   // Primed — green
-  if(v >= 40) return 'var(--orange)';  // Recovering — orange
-  if(v >= 20) return 'var(--lift)';    // Strained — crimson
-  return '#8B0000';                    // Very Strained — dark red
+  if(v >= 60) return 'var(--green)';   // Prime, Primed
+  if(v >= 40) return 'var(--orange)';  // Recovering
+  return 'var(--alert)';               // Strained, Very Strained
 }
 function trBadgeClass(v) {
-  if(v >= 80) return 'badge-blue';
   if(v >= 60) return 'badge-green';
   if(v >= 40) return 'badge-orange';
   if(v >= 20) return 'badge-red';
@@ -2099,7 +2201,7 @@ function renderStaticUI() {
   };
   cycleBadge.style.cssText = `background:${tintMap[day.color]||'rgba(255,255,255,.08)'};color:${day.color};border:1px solid ${day.color}40`;
 
-  document.getElementById('week-badge').textContent = `${BLOCK_NAME} · Cycle ${week} of ${WEEK_TOTAL}`;
+  document.getElementById('week-badge').textContent = `Cycle ${week} of ${WEEK_TOTAL}`;
   document.getElementById('shift-badge').textContent = shiftBadgeFor(todayISO());
 
   // Compact session chip
@@ -2265,17 +2367,17 @@ function renderMetrics(data) {
   const bbDisplay = currentBB ?? wakeBB;
   if(bbDisplay !== null) {
     document.getElementById('bb-val').textContent = bbDisplay;
-    document.getElementById('bb-val').style.color = bbColor(bbDisplay);
-    const bbBar = document.getElementById('bb-bar');
-    bbBar.style.width = bbDisplay + '%';
-    bbBar.style.background = bbColor(bbDisplay);
     const ref = wakeBB ?? bbDisplay;
     const desc = ref >= 50 ? 'Cleared for full session' :
                  ref >= 35 ? 'Moderate — scale if needed' :
                  ref >= 20 ? 'Low — recovery options only' : 'Very low — rest or mobility';
+    const word = ref >= 50 ? 'Good' : ref >= 35 ? 'Moderate' : ref >= 20 ? 'Low' : 'Very low';
     const wakeStr = (wakeBB !== null && currentBB !== null && currentBB !== wakeBB)
-      ? `Wake ${wakeBB} · ` : '';
-    document.getElementById('bb-sub').textContent = wakeStr + desc;
+      ? ` · woke ${wakeBB}` : '';
+    const bbSub = document.getElementById('bb-sub');
+    bbSub.textContent = word + wakeStr;
+    bbSub.style.color = bbColor(ref);
+    bbSub.title = desc;
     updateSessionChip(getCycleIdx(), wakeBB ?? currentBB);
   }
 
@@ -2295,25 +2397,25 @@ function renderMetrics(data) {
   const slHrs   = n(snap.sleep_hrs);
   if(slScore !== null) {
     document.getElementById('sleep-val').textContent = slScore;
-    document.getElementById('sleep-val').style.color =
-      slScore >= 70 ? 'var(--green)' : slScore >= 50 ? 'var(--cardio)' : 'var(--lift)';
-    document.getElementById('sleep-badge').innerHTML = makeBadge(
-      `${slScore}/100`,
-      slScore >= 70 ? 'badge-green' : slScore >= 50 ? 'badge-yellow' : 'badge-red'
-    );
+
+    document.getElementById('sleep-val').style.color = '';
   }
-  if(slHrs !== null) document.getElementById('sleep-hrs').textContent = `${slHrs} hrs`;
+  {
+    const sn = document.getElementById('sleep-note');
+    const word = slScore === null ? '' : slScore >= 70 ? 'Good' : slScore >= 50 ? 'Fair' : 'Poor';
+    const col  = slScore === null ? 'var(--text2)' : slScore >= 70 ? 'var(--green)' : slScore >= 50 ? 'var(--orange)' : 'var(--alert)';
+    sn.textContent = [word, slHrs !== null ? `${slHrs} hrs` : ''].filter(Boolean).join(' · ') || '—';
+    sn.style.color = col;
+  }
   renderSpo2Accum(data.daily || []);
 
   // Training readiness — snapshot only
   const tr = n(snap.training_readiness);
   if(tr !== null) {
     document.getElementById('tr-val').textContent = tr;
-    document.getElementById('tr-val').style.color = trColor(tr);
-    const trBar = document.getElementById('tr-bar');
-    trBar.style.width = tr + '%';
-    trBar.style.background = trColor(tr);
-    document.getElementById('tr-badge').innerHTML = makeBadge(trLabel(tr), trBadgeClass(tr));
+    const trNote = document.getElementById('tr-note');
+    trNote.textContent = trLabel(tr);
+    trNote.style.color = trColor(tr);
     document.getElementById('tr-rec').textContent = trRec(tr);
   }
 
@@ -2373,16 +2475,14 @@ function renderMetrics(data) {
 
   if(intMod !== null) {
     document.getElementById('intensity-mod').textContent = intMod;
-    document.getElementById('intensity-mod').style.color = intMod >= 75 ? 'var(--green)' : 'var(--text)';
   }
   if(intVig !== null) {
     document.getElementById('intensity-vig').textContent = intVig;
-    document.getElementById('intensity-vig').style.color = intVig >= 75 ? 'var(--green)' : 'var(--text)';
   }
   if(intWk !== null) {
     const goal = parseInt(S.get('intensity_goal') || '150', 10);
     const pct  = Math.min(100, Math.round((intWk / goal) * 100));
-    const barColor = pct >= 100 ? 'var(--green)' : pct >= 60 ? 'var(--cardio)' : 'var(--lift)';
+    const barColor = pct >= 100 ? 'var(--green)' : 'var(--accent)';
     document.getElementById('intensity-wk-label').textContent = intWk;
     document.getElementById('intensity-goal-label').textContent = goal;
     const bar = document.getElementById('intensity-wk-bar');
@@ -2420,6 +2520,13 @@ function renderMetrics(data) {
 // ══════════════════════════════════════════════════════════
 //  SESSION CHIP (Today tab compact status)
 // ══════════════════════════════════════════════════════════
+const SESS_ICONS = {
+  lift:     'M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11',
+  cardio:   'M22 12h-4l-3 9L9 3l-3 9H2',
+  swim:     'M2 17c2 0 2-1.5 4-1.5S8 17 10 17s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 12c2 0 2-1.5 4-1.5S8 12 10 12s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5',
+  mobility: 'M12 4.5a1.5 1.5 0 100 .01M5 10l7 2 7-2M12 12v4l-3 5M12 16l3 5',
+};
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 function updateSessionChip(idx, bb) {
   const day    = DAYS[idx];
   const rule   = getBBRule(idx, bb);
@@ -2431,36 +2538,37 @@ function updateSessionChip(idx, bb) {
   const opt    = document.getElementById('session-chip-opt');
   const badge  = document.getElementById('session-chip-badge');
 
+  const paint = (d, c) => {
+    if(!dot) return;
+    dot.style.background = DAY_TINT[d.type] || 'var(--card2)';
+    dot.style.color = c;
+    dot.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SESS_ICONS[d.type] || SESS_ICONS.lift}"/></svg>`;
+  };
   if(logged) {
     const loggedDay = DAYS[logged.dayIdx];
     const lc = DAY_COLOR[loggedDay?.type] || 'var(--green)';
-    if(dot)  dot.style.background = lc;
-    if(name) { name.textContent = loggedDay?.name || day.name; name.style.color = lc; }
+    paint(loggedDay || day, lc);
+    if(name) name.textContent = loggedDay?.name || day.name;
     if(opt)  opt.textContent = logged.shifted ? '↕ Shifted from cycle day' : (logged.optionName || loggedDay?.sub || '');
-    if(badge) badge.innerHTML = `<span class="badge badge-green" style="font-size:10px">✓ Done</span>`;
+    if(badge) badge.innerHTML = `<span class="done-pill">✓ Done</span>`;
   } else {
-    if(dot)  dot.style.background = dc;
-    if(name) { name.textContent = day.name; name.style.color = dc; }
+    paint(day, dc);
+    if(name) name.textContent = day.name;
     if(opt)  opt.textContent = bb !== null ? rule.opt : day.sub;
-    if(badge) badge.innerHTML = `<span class="badge" style="background:${dc}18;color:${dc};font-size:10px">Day ${day.num}</span>`;
+    if(badge) badge.innerHTML = `<span class="btn-start">Start${CHEV}</span>`;
   }
 
   // Stretch chip on Today page
   const stretchChip = document.getElementById('stretch-today-chip');
   if(stretchChip) {
     const sd = getStretchLog();
-    stretchChip.innerHTML = sd
-      ? `<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-color:var(--mobility);margin-bottom:0">
-           <div style="width:10px;height:10px;border-radius:50%;background:var(--mobility);flex-shrink:0"></div>
-           <div style="flex:1;font-size:14px;font-weight:700;color:var(--mobility)">Stretch</div>
-           <span class="badge badge-purple" style="font-size:10px">✓ Done</span>
-           <button onclick="clearStretchLog()" style="background:none;border:1px solid var(--border);border-radius:6px;color:var(--text3);font-size:11px;padding:3px 8px;cursor:pointer">Undo</button>
-         </div>`
-      : `<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-color:rgba(176,38,255,.3);margin-bottom:0">
-           <div style="width:10px;height:10px;border-radius:50%;background:var(--mobility);flex-shrink:0;opacity:.5"></div>
-           <div style="flex:1;font-size:14px;font-weight:700;color:var(--text3)">Stretch · 15–25 min</div>
-           <button onclick="logStretchDone()" style="background:transparent;color:var(--mobility);border:1.5px solid var(--mobility);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer">Done</button>
-         </div>`;
+    stretchChip.innerHTML = `<div class="card row-card"><div class="row-main">
+        <div style="flex:1;min-width:0">
+          <div class="row-title">Stretch</div>
+          <div class="row-sub">${sd ? 'Done today. Tap to undo' : 'Full body · 15–25 min'}</div>
+        </div>
+        <button class="btn-soft${sd ? ' is-done' : ''}" onclick="${sd ? 'clearStretchLog()' : 'logStretchDone()'}">${sd ? 'Done ✓' : 'Mark done'}</button>
+      </div></div>`;
   }
 }
 
@@ -2536,6 +2644,7 @@ function showPage(name, pushState = true) {
   currentPage = name;
   if(name === 'trends' && sheetDataGlobal) renderTrends(sheetDataGlobal);
   if(name === 'nic') renderNicPage();
+  if(name === 'briefs') { renderBriefHistory(); ackBrief(); }
   if(pushState) history.pushState({page:name}, '', '');
   window.scrollTo(0,0);
 }
@@ -2576,6 +2685,7 @@ window.addEventListener('popstate', function() {
     const dy = e.changedTouches[0].clientY - startY;
     if(Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     const idx = PAGE_ORDER.indexOf(currentPage);
+    if(idx < 0) return;
     if(dx < 0 && idx < PAGE_ORDER.length - 1) showPage(PAGE_ORDER[idx+1]);
     else if(dx > 0 && idx > 0) showPage(PAGE_ORDER[idx-1]);
   }, {passive:true});
@@ -3013,26 +3123,24 @@ function renderMinimums() {
   const liftName = due === 'liftA' ? 'Lift A' : 'Lift B';
   const mob      = mobilityDoneThisCycle();
   const both     = runDone && liftDone;
-  const pill = (done, icon, title, sub, onclick, bonus) => `
-    <div onclick="${onclick}" style="flex:1;min-width:0;cursor:pointer;border-radius:10px;padding:10px 10px;border:1px solid ${done ? 'rgba(0,230,118,.35)' : 'var(--border)'};background:${done ? 'var(--green-tint)' : 'var(--card2)'}">
-      <div style="font-size:13px;font-weight:800;color:${done ? 'var(--green)' : 'var(--text)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${icon} ${title}${done ? ' ✓' : ''}</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:2px;line-height:1.35">${done ? (bonus ? 'Bonus banked' : 'Done this cycle') : sub}</div>
+  const item = (done, title, sub, onclick, bonus) => `
+    <div class="min-item${done ? ' done' : ''}" onclick="${onclick}">
+      <span class="min-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span>
+      <div style="min-width:0">
+        <div class="min-name">${title}</div>
+        <div class="min-sub">${done ? (bonus ? 'Bonus banked' : 'Done this cycle') : sub}</div>
+      </div>
     </div>`;
   const line = both ? 'Both minimums are done. This cycle is a win; anything else is a bonus.'
     : (runDone || liftDone) ? `One down. ${runDone ? liftName + ', three main lifts' : 'An easy 20-minute run from the door'} finishes the cycle.`
     : 'One run and one lift is the whole job this cycle. Stroller counts.';
-  el.innerHTML = `<div class="card" style="margin-bottom:0;padding:12px 14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div class="card-label" style="margin-bottom:0;color:var(--green)">This cycle · minimums</div>
-      <div style="font-size:11px;color:var(--text3)">Day ${getCycleIdx()+1} of 6</div>
+  el.innerHTML = `<div class="mini-label">This cycle · minimums</div>
+    <div class="mins-grid">
+      ${item(runDone, 'Run', '20 min, easy', "showPage('session')")}
+      ${item(!!liftDone, liftName, '3×5, ~30 min', 'openDueLift()')}
+      ${item(mob, 'Mobility', 'Bonus', "showPage('session')", true)}
     </div>
-    <div style="display:flex;gap:8px">
-      ${pill(runDone, '🏃', 'Run', '20+ min, easy, outdoors', "showPage('session')")}
-      ${pill(!!liftDone, '🏋️', liftName, '3×5 main lifts, ~30 min', 'openDueLift()')}
-      ${pill(mob, '🧘', 'Mobility', 'Bonus, when there’s a window', "showPage('session')", true)}
-    </div>
-    <div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">${line}</div>
-  </div>`;
+    <div class="mins-line">${line}</div>`;
 }
 
 function liftKey(session, date) { return `lift_${session}_${date}`; }
@@ -4336,8 +4444,8 @@ function renderBPCard() {
   const timeEl = document.getElementById('bp-latest-time');
   if(timeEl) {
     const d = new Date(latest.saved_at || latest.date);
-    timeEl.textContent = latest.time_of_day ? latest.time_of_day.charAt(0).toUpperCase() + latest.time_of_day.slice(1)
-      + ' · ' + latest.date : latest.date;
+    timeEl.textContent = '· ' + (latest.time_of_day ? latest.time_of_day.charAt(0).toUpperCase() + latest.time_of_day.slice(1)
+      + ' · ' + latest.date : latest.date);
   }
 
   // Badge
@@ -4345,27 +4453,27 @@ function renderBPCard() {
   if(badge) {
     const s = latest.systolic, d2 = latest.diastolic;
     let label, color;
-    if(s >= 180 || d2 >= 120)      { label = 'Crisis';      color = '#FF0040'; }
-    else if(s >= 140 || d2 >= 90)  { label = 'Stage 2 HTN'; color = 'var(--lift)'; }
-    else if(s >= 130 || d2 >= 80)  { label = 'Stage 1 HTN'; color = 'var(--cardio)'; }
-    else if(s >= 120 && d2 < 80)   { label = 'Elevated';    color = 'var(--cardio)'; }
+    if(s >= 180 || d2 >= 120)      { label = 'Crisis';      color = 'var(--alert)'; }
+    else if(s >= 140 || d2 >= 90)  { label = 'Stage 2 HTN'; color = 'var(--alert)'; }
+    else if(s >= 130 || d2 >= 80)  { label = 'Stage 1 HTN'; color = 'var(--orange)'; }
+    else if(s >= 120 && d2 < 80)   { label = 'Elevated';    color = 'var(--orange)'; }
     else                            { label = 'Normal';      color = 'var(--green)'; }
-    badge.innerHTML = `<span style="font-size:12px;font-weight:700;color:${color};background:${color}22;padding:3px 10px;border-radius:20px">${label}</span>`;
+    badge.innerHTML = `<span style="font-weight:700;color:${color}">· ${label}</span>`;
   }
 
   // Spark bars — up to 14 days of systolic
   const spark  = document.getElementById('bp-spark');
   if(spark) {
-    const recent = logs.slice(0, 14).reverse();
+    const recent = logs.slice(0, 7).reverse();
     const sysVals = recent.map(r => r.systolic);
     const maxS = Math.max(...sysVals, 140);
     const minS = Math.min(...sysVals, 110);
     const range = maxS - minS || 1;
     spark.innerHTML = sysVals.map((v, i) => {
       const pct  = ((v - minS) / range * 80 + 10).toFixed(1);
-      const col  = v >= 140 ? 'var(--lift)' : v >= 130 ? 'var(--cardio)' : 'var(--green)';
+      const col  = v >= 140 ? 'var(--alert)' : v >= 130 ? 'var(--orange)' : 'var(--green)';
       const isLatest = i === sysVals.length - 1;
-      return `<div style="flex:1;height:${pct}%;background:${col};border-radius:2px 2px 0 0;opacity:${isLatest?1:0.65}"></div>`;
+      return `<div style="height:${pct}%;background:${col};opacity:${isLatest?1:0.5}"></div>`;
     }).join('');
   }
 
@@ -4880,38 +4988,37 @@ PRINCIPLE: Baby and exam first. Minimums count as wins. Sleep over training, car
   }
 }
 
+function briefBodyHtml(resp, period) {
+  if(isMorningPeriod(period) && resp.last_night) {
+    // Morning callout format
+    const row = (icon, label, val) => val
+      ? `<div style="display:flex;gap:6px;margin-bottom:7px;line-height:1.5"><span style="flex-shrink:0">${icon}</span><span><strong style="color:var(--text)">${label}</strong> <span style="color:var(--text2)">${val}</span></span></div>`
+      : '';
+    let html = row('🌙','Last night:', resp.last_night)
+         + row('⚡','Capacity:', resp.capacity)
+         + row('💪','Today:', resp.today_session)
+         + row('📊','This week:', resp.this_week)
+         + row('📅','Tomorrow:', resp.tomorrow);
+    if(resp.spo2_note) html += `<div style="font-size:12px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">· ${resp.spo2_note}</div>`;
+    return html;
+  }
+  // Evening prose format (and legacy cached morning notes)
+  const hl   = resp.headline        ? `<div class="brief-hl">${resp.headline}</div>` : '';
+  const note = resp.note            ? `<div style="line-height:1.65;color:var(--text2);margin-bottom:8px">${resp.note}</div>` : '';
+  const sc   = resp.session_call    ? `<div style="font-size:13px;color:var(--green);margin-bottom:5px">💪 ${resp.session_call}</div>` : '';
+  const tf   = resp.tomorrow_flag   ? `<div style="font-size:13px;color:var(--cardio);margin-bottom:5px">📅 ${resp.tomorrow_flag}</div>` : '';
+  const ra   = resp.recovery_action ? `<div style="font-size:13px;color:var(--swim);margin-bottom:5px">🔋 ${resp.recovery_action}</div>` : '';
+  const spo  = resp.spo2_note       ? `<div style="font-size:12px;color:var(--text3);margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">· ${resp.spo2_note}</div>` : '';
+  return hl + note + sc + tf + ra + spo;
+}
+
 function renderBriefResponse(resp, generatedAt, period, fromCache) {
   const textEl  = document.getElementById('coaching-text');
   const timeEl  = document.getElementById('coaching-time');
   const labelEl = document.getElementById('coaching-label');
 
   if(labelEl) labelEl.textContent = isMorningPeriod(period) ? 'Morning Brief' : 'Evening Brief';
-
-  if(textEl) {
-    let html = '';
-    if(isMorningPeriod(period) && resp.last_night) {
-      // Morning callout format
-      const row = (icon, label, val) => val
-        ? `<div style="display:flex;gap:6px;margin-bottom:7px;font-size:13px;line-height:1.5"><span style="flex-shrink:0">${icon}</span><span><strong style="color:var(--text)">${label}</strong> <span style="color:var(--text2)">${val}</span></span></div>`
-        : '';
-      html = row('🌙','Last night:', resp.last_night)
-           + row('⚡','Capacity:', resp.capacity)
-           + row('💪','Today:', resp.today_session)
-           + row('📊','This week:', resp.this_week)
-           + row('📅','Tomorrow:', resp.tomorrow);
-      if(resp.spo2_note) html += `<div style="font-size:11px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">· ${resp.spo2_note}</div>`;
-    } else {
-      // Evening prose format (and legacy cached morning notes)
-      const hl   = resp.headline        ? `<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px">${resp.headline}</div>` : '';
-      const note = resp.note            ? `<div style="font-size:14px;line-height:1.65;color:var(--text2);margin-bottom:8px">${resp.note}</div>` : '';
-      const sc   = resp.session_call    ? `<div style="font-size:12px;color:var(--green);margin-bottom:5px">💪 ${resp.session_call}</div>` : '';
-      const tf   = resp.tomorrow_flag   ? `<div style="font-size:12px;color:var(--cardio);margin-bottom:5px">📅 ${resp.tomorrow_flag}</div>` : '';
-      const ra   = resp.recovery_action ? `<div style="font-size:12px;color:var(--swim);margin-bottom:5px">🔋 ${resp.recovery_action}</div>` : '';
-      const spo  = resp.spo2_note       ? `<div style="font-size:11px;color:var(--text3);margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">· ${resp.spo2_note}</div>` : '';
-      html = hl + note + sc + tf + ra + spo;
-    }
-    textEl.innerHTML = html;
-  }
+  if(textEl) textEl.innerHTML = briefBodyHtml(resp, period);
 
   if(timeEl && generatedAt) {
     const d = new Date(generatedAt);
@@ -4919,6 +5026,80 @@ function renderBriefResponse(resp, generatedAt, period, fromCache) {
     timeEl.textContent = fromCache ? `Generated at ${t}` : `Just generated · ${t}`;
     timeEl.style.display = 'block';
   }
+
+  // Hand the note to the pop-up and the Brief button. No API call happens here.
+  briefCurrent = { key: noteKey(period), resp, generatedAt, period };
+  updateBriefUI();
+}
+
+// ══════════════════════════════════════════════════════════
+//  BRIEF POP-UP, UNREAD DOT, BRIEFS PAGE
+//  A note counts as read once its generatedAt is stored under nam_brief_ack_<noteKey>.
+//  "Got it" stores it; the ✕ leaves it unread; opening the Briefs page counts as reading.
+// ══════════════════════════════════════════════════════════
+let briefCurrent = null;
+const briefAutoShown = {};
+
+function briefAckKey(key) { return 'brief_ack_' + key; }
+function briefIsUnread() { return !!briefCurrent && S.get(briefAckKey(briefCurrent.key)) !== briefCurrent.generatedAt; }
+function briefTimeLabel(iso) { return iso ? new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) : ''; }
+
+function updateBriefUI() {
+  const unread = briefIsUnread();
+  const btn = document.getElementById('brief-btn');
+  if(btn) btn.classList.toggle('unread', unread);
+  if(!briefCurrent) return;
+  const c = briefCurrent;
+  const chip = document.getElementById('brief-modal-chip');
+  if(chip) chip.textContent = `${isMorningPeriod(c.period) ? 'Morning' : 'Evening'} brief · ${briefTimeLabel(c.generatedAt)}`;
+  const body = document.getElementById('brief-modal-body');
+  if(body) body.innerHTML = briefBodyHtml(c.resp, c.period);
+  if(currentPage === 'briefs' && unread) { ackBrief(); return; }
+  const tag = c.key + '|' + c.generatedAt;
+  const busy = document.getElementById('settings-overlay')?.classList.contains('open')
+            || document.getElementById('update-modal-overlay')?.classList.contains('show');
+  if(unread && !briefAutoShown[tag] && currentPage === 'today' && !busy) {
+    briefAutoShown[tag] = true;
+    setTimeout(() => { if(briefIsUnread() && currentPage === 'today') openBriefModal(); }, 400);
+  }
+}
+
+function openBriefModal() {
+  if(!briefCurrent) { showPage('briefs'); return; }
+  document.getElementById('brief-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeBriefModal() {
+  document.getElementById('brief-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function ackBrief(close) {
+  if(briefCurrent) S.set(briefAckKey(briefCurrent.key), briefCurrent.generatedAt || '');
+  if(close) closeBriefModal();
+  const btn = document.getElementById('brief-btn');
+  if(btn) btn.classList.remove('unread');
+}
+function onBriefButton() {
+  if(briefIsUnread()) openBriefModal(); else showPage('briefs');
+}
+
+function renderBriefHistory() {
+  const el = document.getElementById('brief-history');
+  if(!el) return;
+  const rows = [];
+  for(let i = 0; i < localStorage.length; i++) {
+    const m = /^nam_coaching_(morning|evening)_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i) || '');
+    if(!m) continue;
+    if(briefCurrent && briefCurrent.key === `coaching_${m[1]}_${m[2]}`) continue;
+    const resp = S.getJSON(`coaching_${m[1]}_${m[2]}`);
+    if(resp) rows.push({ period:m[1], date:m[2], resp });
+  }
+  rows.sort((a,b) => b.date.localeCompare(a.date) || (a.period === 'evening' ? -1 : 1));
+  if(!rows.length) { el.innerHTML = `<div style="font-size:13px;color:var(--text3);padding:10px 2px">Earlier briefs show up here as they are written.</div>`; return; }
+  el.innerHTML = rows.slice(0, 20).map(r => {
+    const d = new Date(r.date + 'T12:00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    return `<details class="brief-old"><summary>${d} · ${r.period === 'morning' ? 'Morning' : 'Evening'}<span>${briefTimeLabel(r.resp.generatedAt)}</span></summary><div class="brief-body">${briefBodyHtml(r.resp, r.period)}</div></details>`;
+  }).join('');
 }
 
 // ══════════════════════════════════════════════════════════
@@ -5763,19 +5944,28 @@ function renderNicQuick() {
   if(!el) return;
   const ds = todayISO(), ex = S.getJSON('nic_' + ds), cap = getNicGoal(ds);
   const val = ex ? (ex.lozenges || 0) : null;
-  const color = val === null ? 'var(--text3)' : val > cap ? 'var(--orange)' : 'var(--green)';
+  const over = val !== null && val > cap;
+  const color = val === null ? 'var(--text2)' : over ? 'var(--orange)' : 'var(--green)';
   const sub = val === null ? `Cap ${cap} today · tap + as you go`
-    : val > cap ? `${val - cap} over the cap of ${cap}. Logged is what counts`
+    : over ? `${val - cap} over the cap of ${cap}. Logged is what counts`
     : val === cap ? `At the cap of ${cap}` : `${cap - val} under the cap of ${cap}`;
-  const btn = 'width:44px;height:44px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font-size:22px;font-weight:700;cursor:pointer';
-  el.innerHTML = `<div class="card" style="margin-bottom:0;padding:10px 14px;display:flex;align-items:center;gap:12px">
-    <div style="flex:1;min-width:0" onclick="showPage('nic')">
-      <div style="font-size:13px;font-weight:700">Lozenges today</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:2px">${sub}</div>
+  const pct = val === null ? 0 : Math.min(100, Math.round(val / cap * 100));
+  el.innerHTML = `<div class="card row-card">
+    <div class="row-main">
+      <div style="flex:1;min-width:0" onclick="showPage('nic')">
+        <div class="row-title">Lozenges today</div>
+        <div class="row-sub" style="color:${color}">${sub}</div>
+      </div>
+      <div class="stepper">
+        <button onclick="quickNic(-1)" aria-label="One fewer lozenge">−</button>
+        <div class="val" style="color:${val === null ? 'var(--text3)' : color}">${val === null ? '—' : val}</div>
+        <button class="plus" onclick="quickNic(1)" aria-label="One more lozenge">+</button>
+      </div>
     </div>
-    <button style="${btn}" onclick="quickNic(-1)" aria-label="One fewer lozenge">−</button>
-    <div style="font-size:26px;font-weight:800;min-width:34px;text-align:center;color:${color}">${val === null ? '—' : val}</div>
-    <button style="${btn};background:var(--green);color:#0D0F14;border-color:var(--green)" onclick="quickNic(1)" aria-label="One more lozenge">+</button>
+    <div class="cap-bar">
+      <div class="cap-track"><div style="width:${pct}%;background:${over ? 'var(--orange)' : 'var(--green)'}"></div></div>
+      <div class="cap-count">${val === null ? '—' : val} / ${cap}</div>
+    </div>
   </div>`;
 }
 
@@ -6523,7 +6713,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v31 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v32 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6543,12 +6733,14 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.1 · Autosave';
-const UPDATE_NOTES   = `Everything now saves as you tap. The Log and Nicotine pages and Settings no longer have a Save button; a small "Saved" shows when a change lands.
+const UPDATE_VERSION = 'v3.2 · A calmer Today';
+const UPDATE_NOTES   = `Today now shows only what the day hangs on: Readiness, Sleep and Body Battery, your session with the two minimums inside it, lozenges, stretch, blood pressure and weekly intensity.
 
-A day stays blank until you log it. On the Nicotine page, tap + or "Zero day" to log it; ticking a patch alone no longer counts as a logged day. Alcohol on the Log page shows a dash until you set it.
+The coach's note moved off Today. It pops up once to read; tap Got it and it is filed. The Brief button in the header opens it again, and it keeps the earlier ones. Nothing about when notes are written has changed.
 
-Clear day (Log) and Zero day (Nicotine) have an Undo. Lift weights still need one tap to log the lift; after that, changes save themselves.`;
+HRV, VO₂ Max and resting heart rate will live on Trends.
+
+New colours: muted session colours, green, orange and red only for status (with words), and one coral accent for the main action.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
