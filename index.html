@@ -178,14 +178,13 @@ body{
 .pill-btn{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pill-btn:active{opacity:.7}
 .pill-btn::after{font-size:12px;font-weight:800;opacity:.85}
-.pill-clear::after{content:'✕'}
-.pill-toggle::after{content:'⇄'}
 .pill-go::after{content:'›';font-size:15px;line-height:1}
 .min-sub{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mins-line{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.5}
 .row-card{border-radius:16px;padding:12px 14px}
 .row-main{display:flex;align-items:center;gap:12px}
 .row-title{font-size:15px;font-weight:800}
+.row-go{color:var(--text3);font-weight:600;margin-left:2px}
 .row-sub{font-size:12px;font-weight:600;margin-top:2px;color:var(--text2)}
 .stepper{display:flex;align-items:center;height:48px;border-radius:14px;background:var(--card2);border:1px solid var(--border);flex-shrink:0}
 .stepper button{width:44px;height:46px;border:none;background:none;color:var(--text);font-size:22px;font-weight:600;cursor:pointer}
@@ -967,7 +966,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <!-- One chip; the rest of the status line is plain text -->
     <div class="meta-row">
       <div class="badge badge-gray pill-btn pill-go" id="cycle-badge" role="button" tabindex="0" aria-label="Open Trends" onclick="showPage('trends')">Day — of 6</div>
-      <div class="badge badge-gray" id="shift-badge" onclick="onShiftPill()">—</div>
+      <div class="badge badge-gray pill-btn pill-go" id="shift-badge" role="button" tabindex="0" aria-label="Open leave settings" onclick="openLeaveSettings()">—</div>
     </div>
 
     <div id="nudge-card" style="display:none"></div>
@@ -1412,7 +1411,8 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       </div>
 
       <div class="form-group">
-        <label class="form-label">FMLA leave</label>
+        <label class="form-label" id="leave-group">FMLA leave</label>
+        <div id="leave-today-row" style="display:none;margin-bottom:10px"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div><div class="form-hint" style="margin:0 0 4px">Leave starts</div><input class="form-input" type="date" id="s-leave-start"></div>
           <div><div class="form-hint" style="margin:0 0 4px">Home every day through</div><input class="form-input" type="date" id="s-leave-full"></div>
@@ -1421,7 +1421,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
             <select class="form-input" id="s-leave-workday"><option value="1">Tour day 1</option><option value="2">Tour day 2</option></select></div>
         </div>
         <div style="margin-top:10px"><div class="form-hint" style="margin:0 0 4px">Back at work (after sick days or time off)</div><input class="form-input" type="date" id="s-offwork"></div>
-        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day from the Today page. Back at work is for a short stretch off (sick, vacation): clear it to cancel, and it clears itself after that day.</div>
+        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day with the Today button above. Back at work is for a short stretch off (sick, vacation): clear it to cancel, and it clears itself after that day.</div>
       </div>
 
       <div class="form-group">
@@ -1837,28 +1837,32 @@ function shiftLineText() {
   return { txt: shiftBadgeFor(ds) };
 }
 
-// The status pill is also the button when there is something to flip:
-// off work (tap to end it) or a one-day-per-tour leave day (tap to swap working/home).
-function shiftPillAction() {
-  const ds = todayISO();
-  if(isOffWork()) return 'clear';
-  if(leavePhase(ds) === 'partial' && cycleIdxFor(ds) <= 1) return 'toggle';
-  return null;
-}
+// The status pill opens the leave section of Settings (leave dates, back at work, today's home/working flip).
 function renderOffWorkStrip() {
   const shiftBadge = document.getElementById('shift-badge');
   if(!shiftBadge) return;
-  const st = shiftLineText(), act = shiftPillAction();
+  const st = shiftLineText();
   shiftBadge.textContent = st.txt;
-  shiftBadge.className   = 'badge badge-gray' + (act ? ' pill-btn pill-' + act : '');
   shiftBadge.style.cssText = st.warn ? 'color:var(--orange)!important' : '';
-  if(act) { shiftBadge.setAttribute('role','button'); shiftBadge.tabIndex = 0; }
-  else    { shiftBadge.removeAttribute('role'); shiftBadge.removeAttribute('tabindex'); }
+  renderLeaveTodayRow();
 }
-function onShiftPill() {
-  const act = shiftPillAction();
-  if(act === 'clear') clearOffWorkAndRender();
-  else if(act === 'toggle') toggleWorkedToday();
+function openLeaveSettings() {
+  openSettings();
+  setTimeout(() => {
+    const el = document.getElementById('leave-group');
+    if(el) el.scrollIntoView({ block:'start', behavior:'smooth' });
+  }, 120);
+}
+// One-day-per-tour phase: flip today between working and home from Settings.
+function renderLeaveTodayRow() {
+  const row = document.getElementById('leave-today-row');
+  if(!row) return;
+  const ds = todayISO();
+  if(!(leavePhase(ds) === 'partial' && cycleIdxFor(ds) <= 1) || isOffWork()) { row.style.display = 'none'; return; }
+  row.style.display = '';
+  const working = isWorkDay(ds);
+  row.innerHTML = `<div class="form-hint" style="margin:0 0 4px">Today</div>
+    <button class="btn-soft" style="width:100%" onclick="toggleWorkedToday();renderLeaveTodayRow()">${working ? 'Working today · tap if you are home' : 'Home today · tap if you are working'}</button>`;
 }
 
 function clearOffWorkAndRender() {
@@ -2003,6 +2007,7 @@ function openSettings() {
   if(ig) document.getElementById('s-intensity-goal').value = ig;
   const owEl = document.getElementById('s-offwork');
   owEl.min = todayISO();
+  renderLeaveTodayRow();
   owEl.value = isOffWork() ? getOffWork().until : '';
   document.getElementById('s-baby').value = getBabyBorn();
   document.getElementById('s-exam').value = getExamDate();
@@ -2547,9 +2552,9 @@ function updateSessionChip(idx, bb) {
   if(stretchChip) {
     const sd = getStretchLog();
     stretchChip.innerHTML = `<div class="card row-card"><div class="row-main">
-        <div style="flex:1;min-width:0">
-          <div class="row-title">Stretch</div>
-          <div class="row-sub">${sd ? 'Done today. Tap to undo' : 'Full body · 15–25 min'}</div>
+        <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" aria-label="Open stretch steps" onclick="openStretchSteps()">
+          <div class="row-title">Stretch <span class="row-go">›</span></div>
+          <div class="row-sub">${sd ? 'Done today · see the steps' : 'Full body · 15–25 min · see the steps'}</div>
         </div>
         <button class="btn-soft${sd ? ' is-done' : ''}" onclick="${sd ? 'clearStretchLog()' : 'logStretchDone()'}">${sd ? 'Done ✓' : 'Mark done'}</button>
       </div></div>`;
@@ -3403,6 +3408,13 @@ const ON_DEMAND = [
 ];
 
 function getTodaySessionLog()  { return S.getJSON('session_log_' + todayISO()); }
+function openStretchSteps() {
+  showPage('session');
+  setTimeout(() => {
+    const el = document.getElementById('stretch-card');
+    if(el) el.scrollIntoView({ block:'center', behavior:'smooth' });
+  }, 80);
+}
 function getStretchLog(dateStr) {
   const v = S.getJSON('stretch_log_' + (dateStr||todayISO()));
   return (v && v.doneAt) ? v : null;
@@ -6766,7 +6778,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v37 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v38 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6786,8 +6798,10 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.7 · SpO₂ warning removed';
-const UPDATE_NOTES   = `The SpO₂ warning line is gone from Today, and the coach note no longer gets an SpO₂ flag or adds an SpO₂ line. Your CPAP is a given, so it stays quiet.`;
+const UPDATE_VERSION = 'v3.8 · Pill and stretch links';
+const UPDATE_NOTES   = `The shift or leave pill on Today now opens the leave section of Settings, where the leave dates and Back at work live. On a one-day-per-tour day, the home or working flip is the first thing in that section.
+
+Tap Stretch on Today to open the stretch steps on the Session page.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;

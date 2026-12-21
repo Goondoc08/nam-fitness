@@ -1,4 +1,4 @@
-const CACHE = 'nam-v37';
+const CACHE = 'nam-v38';
 const NUDGE_CACHE = 'nam-nudge-state', NUDGE_URL = './__nudge_state.json';
 const ASSETS = ['./','./index.html','./manifest.json'];
 
