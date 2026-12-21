@@ -13,3 +13,4 @@ Single-file PWA (`index.html`, vanilla JS), data in localStorage under `nam_*` k
 
 ## Backup
 `NamBackup` in `index.html` is the localStorage variant of backup-receiver's `backup.ts` (same `halfedge-backup` format, app name `nam-fit`). URL and token are typed in Settings and live under `halfedge-backup:nam-fit:*`, outside `nam_*`. Restore only in a spare browser profile when testing.
+Restore tried once on 2026-12-20: fresh Chrome Guest profile on the PC, Connect (server had a backup, auto-push stayed paused), Restore replaced the logs and settings, API keys were left alone. Worked. Phone backup connected the same day (needs the service worker to leave cross-origin requests alone).
