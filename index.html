@@ -6180,12 +6180,19 @@ const NamBackup = (() => {
     const headers = { Accept: 'application/json' };
     if (init.auth) headers.Authorization = 'Bearer ' + settings.token;
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+    const opts = {
+      method, headers, body: init.body, cache: 'no-store', mode: 'cors', credentials: 'omit', redirect: 'error',
+      referrerPolicy: 'no-referrer', keepalive: init.keepalive === true, signal: ctrl.signal
+    };
     try {
-      const res = await fetch(settings.baseUrl + path, {
-        method, headers, body: init.body, cache: 'no-store', mode: 'cors', credentials: 'omit', redirect: 'error',
-        referrerPolicy: 'no-referrer', keepalive: init.keepalive === true, signal: ctrl.signal,
-        targetAddressSpace: 'local' // Chrome Local Network Access hint (*.ts.net is 100.64.0.0/10); ignored elsewhere
-      });
+      let res;
+      try {
+        // Chrome Local Network Access hint (*.ts.net is 100.64.0.0/10); ignored elsewhere.
+        res = await fetch(settings.baseUrl + path, Object.assign({ targetAddressSpace: 'local' }, opts));
+      } catch(e) {
+        if (ctrl.signal.aborted) throw e;
+        res = await fetch(settings.baseUrl + path, opts); // some builds reject the hint: retry without it
+      }
       return await read(res);
     } catch(err) {
       if (err instanceof BackupError) throw err;
@@ -6335,6 +6342,15 @@ const NamBackup = (() => {
     r.latencyMs = Math.round(performance.now() - t0);
     return r;
   }
+  // Which kind of request can reach the server? Tells a browser block apart from a server problem.
+  async function diagnose() {
+    const url = requireSettings().baseUrl + '/health';
+    const probe = async init => { try { await fetch(url, Object.assign({ cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) }, init)); return 'ok'; } catch(e) { return 'fail'; } };
+    const noCors = await probe({ mode: 'no-cors' });
+    const cors = await probe({ mode: 'cors' });
+    const corsHint = await probe({ mode: 'cors', targetAddressSpace: 'local' });
+    return 'Diagnostic: no-cors ' + noCors + ', cors ' + cors + ', cors+local-hint ' + corsHint + '.';
+  }
   // Call from a tap: the first request is what triggers Chrome's local-network permission prompt.
   async function connect(url, token) {
     const baseUrl = normaliseBaseUrl(url), tok = validateToken(token);
@@ -6366,7 +6382,7 @@ const NamBackup = (() => {
     setTimeout(() => maybePush('launch'), LAUNCH_DELAY_MS);
   }
 
-  return { DEFAULT_URL, getSettings, getStatus, subscribe, formatLastBackedUp, testConnection, connect, disconnect, pushNow, restoreLatest, createSnapshot, hasUserData, isBackedKey, start };
+  return { DEFAULT_URL, diagnose, getSettings, getStatus, subscribe, formatLastBackedUp, testConnection, connect, disconnect, pushNow, restoreLatest, createSnapshot, hasUserData, isBackedKey, start };
 })();
 
 // ── Settings › Backup UI ──────────────────────────────────
@@ -6394,7 +6410,7 @@ async function backupConnect() {
     if(r.ok) {
       bkEl('bk-token').value = '';
       bkSay(r.hasBackup ? 'Connected (' + r.latencyMs + ' ms). The server already has a backup from ' + new Date(r.latestSavedAt).toLocaleString() + '. Auto-backup stays paused on this device until you Restore it or tap Back up now.' : 'Connected (' + r.latencyMs + ' ms). No backup on the server yet; the first one is being sent.');
-    } else bkSay(!r.reachable ? r.error.message : r.error.message);
+    } else { bkSay(r.error.message + ' …diagnosing'); const d = await NamBackup.diagnose(); bkSay(r.error.message + ' ' + d); }
   } catch(e) { bkSay(e.message); }
   fillBackupInputsKeepMsg();
 }
@@ -6421,7 +6437,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v28 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v29 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
