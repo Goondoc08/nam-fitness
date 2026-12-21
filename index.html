@@ -144,9 +144,6 @@ body{
 .brief-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);display:none}
 .brief-btn.unread .brief-dot{display:block}
 .meta-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.meta-line{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--text2);min-width:0}
-.meta-line .badge{background:none!important;border:0!important;padding:0!important;font-size:12px;font-weight:600;letter-spacing:0}
-.meta-line>.badge~.badge::before{content:'·';color:var(--text3);margin-right:8px;font-weight:400}
 .meta-link{font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 10px 10px 12px;min-width:0}
@@ -176,6 +173,14 @@ body{
 .min-item.done .min-ring{background:var(--green);border-color:var(--green)}
 .min-item.done .min-ring svg{opacity:1}
 .min-name{font-size:13px;font-weight:700}
+.min-sub.warn{color:var(--orange);font-weight:600}
+.meta-row .badge{padding:0 12px;gap:6px;min-height:28px;box-sizing:border-box}
+.pill-btn{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pill-btn:active{opacity:.7}
+.pill-btn::after{font-size:12px;font-weight:800;opacity:.85}
+.pill-clear::after{content:'✕'}
+.pill-toggle::after{content:'⇄'}
+.pill-go::after{content:'›';font-size:15px;line-height:1}
 .min-sub{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mins-line{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.5}
 .row-card{border-radius:16px;padding:12px 14px}
@@ -961,17 +966,9 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   <div class="today-stack">
     <!-- One chip; the rest of the status line is plain text -->
     <div class="meta-row">
-      <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
-      <div class="meta-line">
-        <div class="badge badge-gray" id="week-badge">Cycle — of 12</div>
-        <div class="badge badge-gray" id="shift-badge">—</div>
-        <div class="badge badge-gray" id="baby-badge" style="cursor:pointer" onclick="openSettings()">👶 —</div>
-        <div class="badge badge-blue" id="exam-badge" style="display:none;cursor:pointer" onclick="openSettings()">—</div>
-        <div class="badge badge-gray" id="run-badge" style="display:none;cursor:pointer" onclick="showPage('session')">—</div>
-        <span class="meta-link" id="run-badge-clear" onclick="event.stopPropagation();clearRunFlagsThisCycle()" style="display:none">not right?</span>
-      </div>
+      <div class="badge badge-gray pill-btn pill-go" id="cycle-badge" role="button" tabindex="0" aria-label="Open Trends" onclick="showPage('trends')">Day — of 6</div>
+      <div class="badge badge-gray" id="shift-badge" onclick="onShiftPill()">—</div>
     </div>
-    <div id="off-work-strip"></div>
 
     <div id="nudge-card" style="display:none"></div>
 
@@ -1406,13 +1403,13 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="form-group">
         <label class="form-label">Baby's birth date</label>
         <input class="form-input" type="date" id="s-baby">
-        <div class="form-hint">Blank shows "Baby any day". Once set, Today shows the newborn week.</div>
+        <div class="form-hint">Only used as context for the coach note. Not shown on Today.</div>
       </div>
 
       <div class="form-group">
         <label class="form-label">Captain exam date</label>
         <input class="form-input" type="date" id="s-exam">
-        <div class="form-hint">Set it when the exam is announced (30 days out) to get a countdown.</div>
+        <div class="form-hint">Set it when the exam is announced (30 days out) so the coach note can count down. Not shown on Today.</div>
       </div>
 
       <div class="form-group">
@@ -1424,7 +1421,8 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
           <div><div class="form-hint" style="margin:0 0 4px">Day normally worked</div>
             <select class="form-input" id="s-leave-workday"><option value="1">Tour day 1</option><option value="2">Tour day 2</option></select></div>
         </div>
-        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day from the Today page.</div>
+        <div style="margin-top:10px"><div class="form-hint" style="margin:0 0 4px">Back at work (after sick days or time off)</div><input class="form-input" type="date" id="s-offwork"></div>
+        <div class="form-hint">Leave days are treated as home days: no station gym, no station night. During the one-day-per-tour phase you can flip a single day from the Today page. Back at work is for a short stretch off (sick, vacation): clear it to cancel, and it clears itself after that day.</div>
       </div>
 
       <div class="form-group">
@@ -1804,10 +1802,13 @@ function shiftBadgeFor(ds) {
   return DAYS[ci].badge;
 }
 function toggleWorkedToday() {
-  const ds = todayISO();
+  const ds = todayISO(), prev = S.getJSON('worked_' + ds);
   S.setJSON('worked_' + ds, { worked: !isWorkDay(ds) });
   renderOffWorkStrip();
-  showToast(isWorkDay(ds) ? 'Marked as worked ✓' : 'Marked as home ✓');
+  showToast(isWorkDay(ds) ? 'Marked as worked ✓' : 'Marked as home ✓', () => {
+    if(prev) S.setJSON('worked_' + ds, prev); else S.del('worked_' + ds);
+    renderOffWorkStrip();
+  });
 }
 
 // ── Baby + exam ───────────────────────────────────────────
@@ -1824,93 +1825,50 @@ function examDaysLeft() {
   const d = daysBetweenISO(todayISO(), e);
   return d >= 0 ? d : null;
 }
-function renderLifeBadges() {
-  const bb = document.getElementById('baby-badge');
-  if(bb) bb.textContent = '👶 ' + babyLabel();
-  const eb = document.getElementById('exam-badge');
-  if(eb) {
-    const d = examDaysLeft();
-    if(d === null) { eb.style.display = 'none'; }
-    else {
-      eb.style.display = '';
-      eb.className = 'badge ' + (d <= 7 ? 'badge-orange' : 'badge-blue');
-      eb.textContent = d === 0 ? '📚 Exam today' : `📚 Exam in ${d} day${d===1?'':'s'}`;
-    }
-  }
-}
-
-function leaveStripHtml() {
-  const ds = todayISO(), ph = leavePhase(ds), ci = cycleIdxFor(ds);
-  if(!ph) return '';
-  const L = getLeave();
-  if(ph === 'full')
-    return `<div style="font-size:12px;color:var(--text3);margin-bottom:6px">FMLA leave · home day · full leave through ${fmtShortDate(L.fullUntil)}</div>`;
-  if(ci > 1) return '';
-  const working = isWorkDay(ds);
-  return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px">
-    <span style="color:var(--text3)">FMLA · ${working ? 'working today' : 'home today'}</span>
-    <button onclick="toggleWorkedToday()" style="font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer">${working ? 'I’m home today' : 'I’m working today'}</button>
-  </div>`;
-}
-
-function renderOffWorkStrip() {
-  const strip      = document.getElementById('off-work-strip');
-  const shiftBadge = document.getElementById('shift-badge');
-  if(!strip) return;
-  renderLifeBadges();
-
+// One status line replaces the shift badge, the FMLA line and the off-work line.
+function shiftLineText() {
+  const ds = todayISO();
   if(isOffWork()) {
-    const ow    = getOffWork();
-    const d     = new Date(ow.until + 'T12:00:00');
-    const label = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
-    if(shiftBadge) {
-      shiftBadge.textContent = 'Off Work';
-      shiftBadge.className   = 'badge';
-      shiftBadge.style.cssText = 'background:rgba(243,162,78,.12);color:var(--orange);border:1px solid rgba(243,162,78,.3)';
-    }
-    strip.innerHTML = `<div style="display:flex;align-items:center;gap:8px;font-size:12px">
-      <span style="color:var(--text3)">Off until ${label}</span>
-      <button onclick="clearOffWorkAndRender()" style="font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:6px;padding:2px 8px;cursor:pointer">Clear</button>
-    </div>`;
-  } else {
-    if(shiftBadge) {
-      shiftBadge.className   = 'badge badge-gray';
-      shiftBadge.style.cssText = '';
-      shiftBadge.textContent = shiftBadgeFor(todayISO());
-    }
-    strip.innerHTML = leaveStripHtml() + `
-      <button onclick="showOffWorkPanel()" style="font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:6px;padding:3px 10px;cursor:pointer">+ Set off-work period</button>
-      <div id="off-work-panel" style="display:none;margin-top:8px;padding:10px 12px;background:var(--card2);border-radius:10px;border:1px solid var(--border)">
-        <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600">Back on shift</div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input type="date" id="off-work-date" min="${todayISO()}" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 10px;font-size:13px">
-          <button onclick="applyOffWork()" style="background:var(--accent);color:var(--onaccent);border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer">Set</button>
-        </div>
-      </div>`;
+    const d = new Date(getOffWork().until + 'T12:00:00');
+    return { txt: 'Off work until ' + d.toLocaleDateString('en-US', { month:'short', day:'numeric' }), warn: true };
   }
+  const ph = leavePhase(ds), ci = cycleIdxFor(ds), L = getLeave();
+  if(ph === 'full') return { txt: 'On leave through ' + fmtShortDate(L.fullUntil) };
+  if(ph === 'partial' && ci <= 1) return { txt: 'On leave · ' + (isWorkDay(ds) ? 'working today' : 'home today') };
+  return { txt: shiftBadgeFor(ds) };
 }
 
-function showOffWorkPanel() {
-  const panel = document.getElementById('off-work-panel');
-  if(panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+// The status pill is also the button when there is something to flip:
+// off work (tap to end it) or a one-day-per-tour leave day (tap to swap working/home).
+function shiftPillAction() {
+  const ds = todayISO();
+  if(isOffWork()) return 'clear';
+  if(leavePhase(ds) === 'partial' && cycleIdxFor(ds) <= 1) return 'toggle';
+  return null;
 }
-
-function applyOffWork() {
-  const d = document.getElementById('off-work-date');
-  if(!d?.value) { showToast('Pick a return date first'); return; }
-  setOffWork(d.value);
-  renderOffWorkStrip();
-  // No coaching-cache bust — notes hold to one morning + one evening pull/day.
-  // Use the manual regen in Settings if you want this reflected in today's note now.
-  showToast('Off-work set ✓');
+function renderOffWorkStrip() {
+  const shiftBadge = document.getElementById('shift-badge');
+  if(!shiftBadge) return;
+  const st = shiftLineText(), act = shiftPillAction();
+  shiftBadge.textContent = st.txt;
+  shiftBadge.className   = 'badge badge-gray' + (act ? ' pill-btn pill-' + act : '');
+  shiftBadge.style.cssText = st.warn ? 'color:var(--orange)!important' : '';
+  if(act) { shiftBadge.setAttribute('role','button'); shiftBadge.tabIndex = 0; }
+  else    { shiftBadge.removeAttribute('role'); shiftBadge.removeAttribute('tabindex'); }
+}
+function onShiftPill() {
+  const act = shiftPillAction();
+  if(act === 'clear') clearOffWorkAndRender();
+  else if(act === 'toggle') toggleWorkedToday();
 }
 
 function clearOffWorkAndRender() {
+  const prev = getOffWork();
   clearOffWork();
   renderOffWorkStrip();
   // No coaching-cache bust — notes hold to one morning + one evening pull/day.
   // Use the manual regen in Settings if you want this reflected in today's note now.
-  showToast('Back on shift ✓');
+  showToast('Back on shift ✓', () => { if(prev) { S.setJSON('off_work', prev); renderOffWorkStrip(); } });
 }
 
 // ── BP log ────────────────────────────────────────────────
@@ -2044,6 +2002,9 @@ function openSettings() {
   if(tgt) document.getElementById('s-target').value = tgt;
   const ig = S.get('intensity_goal');
   if(ig) document.getElementById('s-intensity-goal').value = ig;
+  const owEl = document.getElementById('s-offwork');
+  owEl.min = todayISO();
+  owEl.value = isOffWork() ? getOffWork().until : '';
   document.getElementById('s-baby').value = getBabyBorn();
   document.getElementById('s-exam').value = getExamDate();
   const L = getLeave();
@@ -2078,6 +2039,8 @@ function saveSettings(opts) {
   const setOrDel = (k, v) => v ? S.set(k, v) : S.del(k);
   setOrDel('baby_born', document.getElementById('s-baby').value);
   setOrDel('exam_date', document.getElementById('s-exam').value);
+  const owv = document.getElementById('s-offwork').value;
+  if(owv && owv >= todayISO()) setOffWork(owv); else clearOffWork();
   const ls = document.getElementById('s-leave-start').value;
   S.setJSON('leave', {
     start: ls, off: !ls,
@@ -2242,7 +2205,6 @@ function renderStaticUI() {
   };
   cycleBadge.style.cssText = `background:${tintMap[day.color]||'rgba(255,255,255,.08)'};color:${day.color};border:1px solid ${day.color}40`;
 
-  document.getElementById('week-badge').textContent = `Cycle ${week} of ${WEEK_TOTAL}`;
   document.getElementById('shift-badge').textContent = shiftBadgeFor(todayISO());
 
   // Compact session chip
@@ -2300,24 +2262,7 @@ function runDoneThisCycle() {
   }
   return false;
 }
-function renderRunBadge() {
-  const el = document.getElementById('run-badge');
-  if(!el) return;
-  const idx      = getCycleIdx();          // 0..5
-  const daysLeft = 5 - idx;                // Cycle Day 6 is the last chance
-  let cls, txt;
-  if(runDoneThisCycle()) { cls = 'badge-green';  txt = '🏃 Run done ✓'; }
-  else if(idx <= 2)      { cls = 'badge-gray';   txt = '🏃 Run open'; }
-  else if(idx <= 4)      { cls = 'badge-orange'; txt = `🏃 Run open · ${daysLeft} day${daysLeft>1?'s':''} left`; }
-  else                   { cls = 'badge-orange'; txt = '🏃 Run open · today works'; }
-  el.className = 'badge ' + cls;
-  el.textContent = txt;
-  el.style.display = '';
-
-  const clearEl = document.getElementById('run-badge-clear');
-  if(clearEl) clearEl.style.display = runDoneThisCycle() ? '' : 'none';
-  renderMinimums();
-}
+function renderRunBadge() { renderMinimums(); }
 
 // Manual correction for a false-positive auto-detect (e.g. a treadmill session
 // that synced from Garmin with "running" in its name/type before the exclusion
@@ -3164,12 +3109,15 @@ function renderMinimums() {
   const liftName = due === 'liftA' ? 'Lift A' : 'Lift B';
   const mob      = mobilityDoneThisCycle();
   const both     = runDone && liftDone;
-  const item = (done, title, sub, onclick, bonus) => `
+  const idx = getCycleIdx(), daysLeft = 5 - idx;
+  const runSub  = idx <= 2 ? '20 min, easy' : idx <= 4 ? `${daysLeft} day${daysLeft>1?'s':''} left` : 'Today works';
+  const runWarn = idx >= 3;
+  const item = (done, title, sub, onclick, bonus, warn) => `
     <div class="min-item${done ? ' done' : ''}" onclick="${onclick}">
       <span class="min-ring"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg></span>
       <div style="min-width:0">
         <div class="min-name">${title}</div>
-        <div class="min-sub">${done ? (bonus ? 'Bonus banked' : 'Done this cycle') : sub}</div>
+        <div class="min-sub${!done && warn ? ' warn' : ''}">${done ? (bonus ? 'Bonus banked' : 'Done this cycle') : sub}</div>
       </div>
     </div>`;
   const line = both ? 'Both minimums are done. This cycle is a win; anything else is a bonus.'
@@ -3177,11 +3125,11 @@ function renderMinimums() {
     : 'One run and one lift is the whole job this cycle. Stroller counts.';
   el.innerHTML = `<div class="mini-label">This cycle · minimums</div>
     <div class="mins-grid">
-      ${item(runDone, 'Run', '20 min, easy', "showPage('session')")}
+      ${item(runDone, 'Run', runSub, "showPage('session')", false, runWarn)}
       ${item(!!liftDone, liftName, '3×5, ~30 min', 'openDueLift()')}
       ${item(mob, 'Mobility', 'Bonus', "showPage('session')", true)}
     </div>
-    <div class="mins-line">${line}</div>`;
+    <div class="mins-line">${line}${runDone ? ' <span class="meta-link" onclick="clearRunFlagsThisCycle()">Run counted wrongly?</span>' : ''}</div>`;
 }
 
 function liftKey(session, date) { return `lift_${session}_${date}`; }
@@ -6851,7 +6799,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v35 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v36 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6871,12 +6819,10 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.5 · Faster Log';
-const UPDATE_NOTES   = `The Log page is rebuilt for speed: a Morning card (weight, blood pressure), a Through the day card (caffeine, alcohol, meals, protein), then the note. The day strip shows a dot on days with an entry.
+const UPDATE_VERSION = 'v3.6 · Calmer Today';
+const UPDATE_NOTES   = `The top of Today is two pills: the cycle day and one status (shift, or leave with its end date). "On leave" no longer shows twice, and the run badge is gone because the minimums card already says it, with the days left in orange.
 
-Caffeine, alcohol, weight and blood pressure now stamp the time you logged them, shown as a small time under the entry. Tap it to fix it. The times are saved and included in the export for data dives.
-
-Alcohol has a None button for a one-tap zero day. Blood pressure moves to the next box as you type. The high-acuity toggle only shows on shift days, and Clear day moved into the ⋯ menu.`;
+"Cycle N of 12" now lives on Trends. The baby and exam tags left Today; the dates stay in Settings for the coach note. "Set off-work period" moved into Settings under FMLA leave as "Back at work".`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
