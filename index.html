@@ -297,10 +297,25 @@ body{
 .fold[open] summary svg{transform:rotate(90deg)}
 .fold .fold-body{padding:0 14px 12px;border-top:1px solid var(--border)}
 
+
+/* ── Shared utilities (replace repeated inline styles) ───── */
+.hint-13{font-size:13px;color:var(--text3)}
+.text-13{font-size:13px;color:var(--text2)}
+.hint-11{font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px}
+.fill-13{flex:1;font-size:13px}
+.sec-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3)}
+.sec-label-tight{letter-spacing:.06em}
+.btn-swim{width:100%;font-size:13px;background:var(--swim-tint);color:var(--swim);border:1px solid rgba(88,192,208,.25)}
+.grow{flex:1;min-width:0}
+.tc{text-align:center}
+.row-gap8{display:flex;gap:8px}
+.mt6{margin-top:6px}.mt8{margin-top:8px}.mt10{margin-top:10px}
+.mb5{margin-bottom:5px}.mb6{margin-bottom:6px}.mb10{margin-bottom:10px}.mb16{margin-bottom:16px}
+
 /* ── Bottom nav ──────────────────────────────────────────── */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;
-  background:#1C2028;
+  background:var(--card);
   border-top:1px solid var(--border);
   display:flex;z-index:100;
   padding-bottom:env(safe-area-inset-bottom);
@@ -329,7 +344,7 @@ body{
 }
 .overlay.open{opacity:1;pointer-events:all}
 .settings-sheet{
-  background:#1F2430;
+  background:var(--card);
   border-radius:22px 22px 0 0;
   width:100%;max-width:560px;
   padding:0 0 calc(32px + env(safe-area-inset-bottom));
@@ -386,7 +401,7 @@ body{
   transition:opacity .15s;letter-spacing:.01em;
 }
 .btn:active{opacity:.75}
-.btn-green{background:var(--green);color:#0D0F14}
+.btn-green{background:var(--accent);color:var(--onaccent)}
 .btn-outline{
   background:transparent;
   border:1px solid var(--border2);
@@ -434,7 +449,7 @@ body{
 }
 .skeleton{
   display:block;
-  background:linear-gradient(90deg,#1E232C 25%,#262C36 50%,#1E232C 75%);
+  background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);
   background-size:400px 100%;
   animation:shimmer 1.4s infinite;
   border-radius:6px;margin-bottom:6px;
@@ -521,7 +536,7 @@ body{
 .run-log-meta{font-size:11px;color:var(--text3);margin-top:2px}
 
 /* Export nudge */
-.export-nudge{background:var(--card2);border:1px solid rgba(0,229,255,.25);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.export-nudge{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .export-nudge-text{flex:1;font-size:13px;color:var(--text2);line-height:1.4}
 .export-nudge-actions{display:flex;gap:6px;flex-shrink:0}
 .export-nudge-btn{font-size:11px;font-weight:700;border:none;border-radius:8px;padding:5px 10px;cursor:pointer}
@@ -546,7 +561,7 @@ body{
   font-size:12px;font-weight:700;color:var(--text3);
   cursor:pointer;transition:all .15s;white-space:nowrap;
 }
-.day-pill.active{color:#0D0F14}
+.day-pill.active{color:var(--onaccent)}
 .day-pill.today-pill{border-width:2px}
 
 /* ── BB recommendation banner ────────────────────────────── */
@@ -568,15 +583,15 @@ body{
 .section-head::before{content:'';width:3px;height:14px;border-radius:2px;flex-shrink:0}
 .sh-warmup{background:rgba(0,230,118,.1);color:var(--green);}
 .sh-warmup::before{background:var(--green)}
-.sh-main{background:rgba(255,51,102,.12);color:var(--lift);}
+.sh-main{background:rgba(242,114,105,.12);color:var(--lift);}
 .sh-main::before{background:var(--lift)}
-.sh-accessories{background:rgba(255,107,0,.12);color:var(--orange);}
+.sh-accessories{background:rgba(243,162,78,.12);color:var(--orange);}
 .sh-accessories::before{background:var(--orange)}
-.sh-swim{background:rgba(0,229,255,.1);color:var(--swim);}
+.sh-swim{background:rgba(88,192,208,.1);color:var(--swim);}
 .sh-swim::before{background:var(--swim)}
 .sh-mobility{background:rgba(176,38,255,.12);color:var(--mobility);}
 .sh-mobility::before{background:var(--mobility)}
-.sh-emom{background:rgba(255,230,0,.1);color:var(--cardio);}
+.sh-emom{background:rgba(230,194,76,.1);color:var(--cardio);}
 .sh-emom::before{background:var(--cardio)}
 .sh-cooldown{background:rgba(139,144,154,.12);color:var(--text2);}
 .sh-cooldown::before{background:var(--text2)}
@@ -712,7 +727,7 @@ body{
   position:sticky;
   bottom:calc(64px + env(safe-area-inset-bottom));
   left:0;right:0;padding:10px 0;
-  background:rgba(24,28,36,.95);
+  background:rgba(20,24,31,.95);
   backdrop-filter:blur(8px);
   border-top:1px solid var(--border);
   max-width:560px;margin:0 auto;
@@ -758,9 +773,9 @@ body{
 }
 .tog-btn:active{opacity:.75}
 .tog-btn.act-green {border-color:var(--green);background:var(--green-tint);color:var(--green)}
-.tog-btn.act-yellow{border-color:var(--cardio);background:var(--cardio-tint);color:#c8b400}
-.tog-btn.act-red   {border-color:var(--lift);background:var(--lift-tint);color:var(--lift)}
-.tog-btn.act-blue  {border-color:var(--swim);background:var(--swim-tint);color:var(--swim)}
+.tog-btn.act-yellow{border-color:var(--orange);background:var(--orange-tint);color:var(--orange)}
+.tog-btn.act-red   {border-color:var(--alert);background:var(--alert-tint);color:var(--alert)}
+.tog-btn.act-blue  {border-color:var(--accent);background:var(--accent-tint);color:var(--accent)}
 
 .caf-select{
   padding:7px 10px;border:1.5px solid var(--border2);
@@ -816,7 +831,7 @@ input:checked ~ .toggle-slider::before{background:var(--lift);transform:translat
 .log-history-table td{padding:9px 6px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
 .log-history-table tr:last-child td{border-bottom:none}
 
-.save-btn-wrap{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:rgba(24,28,36,.95);backdrop-filter:blur(8px);padding:10px 0;border-top:1px solid var(--border);max-width:560px;margin:0 auto}
+.save-btn-wrap{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));background:rgba(20,24,31,.95);backdrop-filter:blur(8px);padding:10px 0;border-top:1px solid var(--border);max-width:560px;margin:0 auto}
 
 /* ── Note box ─────────────────────────────────────────────── */
 .note-box{
@@ -866,7 +881,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <input class="form-input" type="number" id="fr-target" placeholder="e.g. 200" inputmode="decimal">
     </div>
 
-    <button class="btn btn-green" onclick="saveFirstRun()" style="margin-top:8px">Get Started →</button>
+    <button class="btn btn-green mt8" onclick="saveFirstRun()">Get Started →</button>
 
     <div style="margin-top:16px">
       <div class="key-status"><div class="key-dot" id="dot-anthropic"></div><span id="lbl-anthropic">Anthropic key not set</span></div>
@@ -917,7 +932,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="export-nudge-text">📤 New month — export your data for deeper analysis in Claude</div>
       <div class="export-nudge-actions">
         <button class="export-nudge-btn" onclick="dismissExportNudge()" style="background:rgba(255,255,255,.08);color:var(--text2)">Later</button>
-        <button class="export-nudge-btn" onclick="exportData()" style="background:var(--swim);color:#0D0F14">Export</button>
+        <button class="export-nudge-btn" onclick="exportData()" style="background:var(--swim);color:var(--onaccent)">Export</button>
       </div>
     </div>
 
@@ -1046,26 +1061,26 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <div id="today-rec-card"></div>
 
     <!-- All sessions list -->
-    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px">All Sessions</div>
+    <div class="sec-label mb10">All Sessions</div>
     <div class="card" style="padding:0 16px">
       <div id="session-list-items"></div>
     </div>
 
     <!-- On Demand -->
     <div style="margin-top:20px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px">On Demand</div>
+      <div class="sec-label mb10">On Demand</div>
       <div id="on-demand-cards"></div>
     </div>
 
     <!-- Stretch -->
     <div style="margin-top:20px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px">Any Day</div>
+      <div class="sec-label mb10">Any Day</div>
       <div id="stretch-card"></div>
     </div>
 
     <!-- Tomorrow -->
     <div style="margin-top:20px;padding-bottom:8px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px">Tomorrow</div>
+      <div class="sec-label mb10">Tomorrow</div>
       <div id="tomorrow-card"></div>
     </div>
   </div>
@@ -1079,7 +1094,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <div id="session-detail-content"></div>
     <div style="height:80px"></div>
     <div class="log-sticky">
-      <button class="btn" id="log-session-btn" onclick="logThisSession()" style="background:var(--green);color:#0D0F14">
+      <button class="btn" id="log-session-btn" onclick="logThisSession()" style="background:var(--accent);color:var(--onaccent)">
         📋 Log as Today's Session
       </button>
     </div>
@@ -1217,16 +1232,16 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="log-row-label" style="margin-bottom:10px">🩺 Blood Pressure</div>
       <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px">
         <div style="flex:1;text-align:center">
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:5px">Systolic</div>
+          <div class="sec-label sec-label-tight mb5">Systolic</div>
           <input type="number" class="form-input" id="bp-sys" oninput="scheduleLogSave(900)" placeholder="120" inputmode="numeric" min="60" max="250" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
         </div>
         <div style="font-size:22px;font-weight:300;color:var(--text3);padding-bottom:10px">/</div>
         <div style="flex:1;text-align:center">
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:5px">Diastolic</div>
+          <div class="sec-label sec-label-tight mb5">Diastolic</div>
           <input type="number" class="form-input" id="bp-dia" oninput="scheduleLogSave(900)" placeholder="80" inputmode="numeric" min="30" max="150" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
         </div>
         <div style="flex:1;text-align:center">
-          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:5px">Pulse</div>
+          <div class="sec-label sec-label-tight mb5">Pulse</div>
           <input type="number" class="form-input" id="bp-pulse" oninput="scheduleLogSave(900)" placeholder="72" inputmode="numeric" min="30" max="220" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
         </div>
       </div>
@@ -1246,7 +1261,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 
   <!-- Recent entries -->
   <div id="recent-logs-section" style="display:none;margin-bottom:12px">
-    <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:10px">Recent Entries</div>
+    <div class="sec-label mb10">Recent Entries</div>
     <div class="card" style="overflow-x:auto">
       <div id="recent-logs-table"></div>
     </div>
@@ -1306,7 +1321,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="t-meta" id="wt-target-label"></div>
     </div>
     <div class="wt-top">
-      <div style="flex:1;min-width:0">
+      <div class="grow">
         <span style="font-size:26px;font-weight:800;letter-spacing:-.02em" id="wt-current">—</span><span class="t-meta"> lbs</span>
         <div class="rec-note" style="color:var(--text2)" id="wt-delta"></div>
       </div>
@@ -1346,13 +1361,13 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="form-group">
         <label class="form-label">Anthropic API Key</label>
         <input class="form-input" type="password" id="s-anthropic" placeholder="sk-ant-..." autocomplete="off">
-        <div class="key-status" style="margin-top:6px"><div class="key-dot" id="sdot-anthropic"></div><span id="slbl-anthropic">Not set</span></div>
+        <div class="key-status mt6"><div class="key-dot" id="sdot-anthropic"></div><span id="slbl-anthropic">Not set</span></div>
       </div>
 
       <div class="form-group">
         <label class="form-label">Google Sheets API Key</label>
         <input class="form-input" type="password" id="s-sheets" placeholder="AIza..." autocomplete="off">
-        <div class="key-status" style="margin-top:6px"><div class="key-dot" id="sdot-sheets"></div><span id="slbl-sheets">Not set</span></div>
+        <div class="key-status mt6"><div class="key-dot" id="sdot-sheets"></div><span id="slbl-sheets">Not set</span></div>
       </div>
 
       <div class="form-divider"></div>
@@ -1402,23 +1417,23 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 
       <div class="form-group">
         <label class="form-label">Nudges</label>
-        <div style="display:flex;gap:8px">
-          <button class="btn" id="nudge-toggle-btn" style="flex:1;font-size:13px" onclick="toggleNudges()">—</button>
-          <button class="btn" style="flex:1;font-size:13px" onclick="testNudge()">Send a test</button>
+        <div class="row-gap8">
+          <button class="btn fill-13" id="nudge-toggle-btn" onclick="toggleNudges()">—</button>
+          <button class="btn fill-13" onclick="testNudge()">Send a test</button>
         </div>
         <div class="form-hint" id="nudge-status">—</div>
       </div>
 
-      <div class="form-hint" id="settings-saved" style="text-align:center">Changes save as you go.</div>
+      <div class="form-hint tc" id="settings-saved">Changes save as you go.</div>
 
       <div class="form-divider"></div>
 
       <div class="form-group">
         <label class="form-label">Coach's Note</label>
         <div class="form-hint" style="margin-bottom:10px">Regenerate once per period if data was stale or missing — locked after use</div>
-        <div style="display:flex;gap:8px">
-          <button id="regen-morning-btn" class="btn" style="flex:1;font-size:13px" onclick="regenCoachingNote('morning')">↻ Morning Note</button>
-          <button id="regen-evening-btn" class="btn" style="flex:1;font-size:13px" onclick="regenCoachingNote('evening')">↻ Evening Note</button>
+        <div class="row-gap8">
+          <button id="regen-morning-btn" class="btn fill-13" onclick="regenCoachingNote('morning')">↻ Morning Note</button>
+          <button id="regen-evening-btn" class="btn fill-13" onclick="regenCoachingNote('evening')">↻ Evening Note</button>
         </div>
       </div>
       <div class="form-divider"></div>
@@ -1428,24 +1443,24 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
         <input class="form-input" type="url" id="bk-url" placeholder="https://nasferatu…ts.net:18443" autocomplete="off" style="margin-bottom:8px">
         <input class="form-input" type="password" id="bk-token" autocomplete="off" style="margin-bottom:8px">
         <div style="display:flex;gap:8px;margin-bottom:8px">
-          <button class="btn" style="flex:1;font-size:13px" onclick="backupConnect()">Connect</button>
-          <button class="btn" id="bk-now-btn" style="flex:1;font-size:13px" onclick="backupNow()">Back up now</button>
+          <button class="btn fill-13" onclick="backupConnect()">Connect</button>
+          <button class="btn fill-13" id="bk-now-btn" onclick="backupNow()">Back up now</button>
         </div>
-        <div style="display:flex;gap:8px">
-          <button class="btn" id="bk-restore-btn" style="flex:1;font-size:13px" onclick="backupRestore()">Restore</button>
+        <div class="row-gap8">
+          <button class="btn fill-13" id="bk-restore-btn" onclick="backupRestore()">Restore</button>
           <button class="btn btn-outline btn-sm" id="bk-off-btn" style="flex:1;font-size:12px" onclick="backupOff()">Turn off</button>
         </div>
-        <div class="form-hint" id="bk-result" style="margin-top:8px"></div>
+        <div class="form-hint mt8" id="bk-result"></div>
         <div class="form-hint">Needs Tailscale on. The token is typed here and stays on this device; API keys are never backed up.</div>
       </div>
       <div style="height:12px"></div>
-      <button class="btn" onclick="exportData()" style="width:100%;font-size:13px;background:rgba(0,229,255,.12);color:var(--swim);border:1px solid rgba(0,229,255,.25)">📤 Export Data for Analysis</button>
-      <div style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px">Downloads a JSON file with all your logs — upload to Claude for deeper insights</div>
+      <button class="btn btn-swim" onclick="exportData()">📤 Export Data for Analysis</button>
+      <div class="hint-11">Downloads a JSON file with all your logs — upload to Claude for deeper insights</div>
       <input type="file" id="import-file-input" accept="application/json" style="display:none" onchange="handleImportFile(event)">
-      <button class="btn" onclick="document.getElementById('import-file-input').click()" style="width:100%;font-size:13px;background:rgba(0,229,255,.12);color:var(--swim);border:1px solid rgba(0,229,255,.25)">📥 Import Data from Export</button>
-      <div style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px">Restore logs from a previously exported JSON file — for moving to a new domain or recovering from a data wipe</div>
-      <button class="btn" id="backup-folder-btn" onclick="chooseBackupFolder()" style="width:100%;font-size:13px;background:rgba(0,229,255,.12);color:var(--swim);border:1px solid rgba(0,229,255,.25)">🗂️ Set Auto-Backup Folder</button>
-      <div style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px" id="backup-folder-status">Not set — pick a Google Drive–synced folder and a JSON snapshot writes there automatically once a day. Chrome/Edge desktop only.</div>
+      <button class="btn btn-swim" onclick="document.getElementById('import-file-input').click()">📥 Import Data from Export</button>
+      <div class="hint-11">Restore logs from a previously exported JSON file — for moving to a new domain or recovering from a data wipe</div>
+      <button class="btn btn-swim" id="backup-folder-btn" onclick="chooseBackupFolder()">🗂️ Set Auto-Backup Folder</button>
+      <div id="backup-folder-status" class="hint-11">Not set — pick a Google Drive–synced folder and a JSON snapshot writes there automatically once a day. Chrome/Edge desktop only.</div>
       <button class="btn btn-outline btn-sm" onclick="clearAllData()" style="width:100%;font-size:12px;color:var(--alert);border-color:rgba(242,114,105,.3)">Clear all local data</button>
       <div class="form-hint" id="build-tag" style="text-align:center;margin-top:14px">build —</div>
     </div>
@@ -1493,13 +1508,13 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
         <div style="font-size:12px;color:var(--text2);line-height:1.55" id="nic-phase-note"></div>
       </div>
     </div>
-    <div style="margin-top:10px">
+    <div class="mt10">
       <span onclick="showNicStreakRestore()" style="font-size:11px;color:var(--text3);text-decoration:underline;cursor:pointer">Lost your streak to a data wipe? Restore it</span>
       <div id="nic-streak-restore-panel" style="display:none;margin-top:10px;padding:10px 12px;background:var(--card2);border-radius:10px;border:1px solid var(--border)">
         <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600">How many days were you actually on track through today?</div>
         <div style="display:flex;gap:8px;align-items:center">
           <input type="number" id="nic-streak-restore-input" min="0" max="3650" placeholder="e.g. 61" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 10px;font-size:13px">
-          <button onclick="applyNicStreakRestore()" style="background:var(--green);color:#0D0F14;border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer">Set</button>
+          <button onclick="applyNicStreakRestore()" style="background:var(--accent);color:var(--onaccent);border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer">Set</button>
         </div>
         <div style="font-size:11px;color:var(--text3);margin-top:6px">Keeps counting up normally from today — only use this once, right after a wipe.</div>
       </div>
@@ -1612,7 +1627,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-bottom:4px">App Update Ready</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:16px" id="update-modal-version"></div>
     <div style="text-align:left;font-size:14px;color:var(--text2);line-height:1.7;padding:14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);margin-bottom:20px" id="update-modal-notes"></div>
-    <button onclick="applyUpdate()" style="width:100%;padding:14px;border-radius:12px;background:var(--green);border:none;color:#0D0F14;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.02em;margin-bottom:10px">Reload & Apply Update</button>
+    <button onclick="applyUpdate()" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);border:none;color:var(--onaccent);font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.02em;margin-bottom:10px">Reload & Apply Update</button>
     <button onclick="dismissUpdateModal()" style="width:100%;padding:10px;border-radius:12px;background:none;border:1px solid var(--border2);color:var(--text2);font-size:14px;cursor:pointer">Not now</button>
   </div>
 </div>
@@ -1839,7 +1854,7 @@ function renderOffWorkStrip() {
     if(shiftBadge) {
       shiftBadge.textContent = 'Off Work';
       shiftBadge.className   = 'badge';
-      shiftBadge.style.cssText = 'background:rgba(255,152,0,.12);color:var(--orange);border:1px solid rgba(255,152,0,.3)';
+      shiftBadge.style.cssText = 'background:rgba(243,162,78,.12);color:var(--orange);border:1px solid rgba(243,162,78,.3)';
     }
     strip.innerHTML = `<div style="display:flex;align-items:center;gap:8px;font-size:12px">
       <span style="color:var(--text3)">Off until ${label}</span>
@@ -1857,7 +1872,7 @@ function renderOffWorkStrip() {
         <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:600">Back on shift</div>
         <div style="display:flex;gap:8px;align-items:center">
           <input type="date" id="off-work-date" min="${todayISO()}" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 10px;font-size:13px">
-          <button onclick="applyOffWork()" style="background:var(--green);color:#0D0F14;border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer">Set</button>
+          <button onclick="applyOffWork()" style="background:var(--accent);color:var(--onaccent);border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer">Set</button>
         </div>
       </div>`;
   }
@@ -3497,7 +3512,7 @@ function renderSessionPage() {
   </div>`;
 
   if(skipDay) {
-    recHtml += `<div class="card" style="border-color:rgba(255,51,102,.3);background:var(--lift-tint);margin-bottom:16px">
+    recHtml += `<div class="card" style="border-color:rgba(242,114,105,.3);background:var(--lift-tint);margin-bottom:16px">
       <div style="font-size:14px;font-weight:700;color:var(--lift);margin-bottom:4px">🚫 Lift B — Skipped</div>
       <div style="font-size:13px;color:var(--text2)">BB under 35 — mobility + light walk instead. Skipping is the correct call. Browse sessions below to log an alternative.</div>
     </div>`;
@@ -3653,7 +3668,7 @@ function renderOnDemand(bb) {
         return `<button onclick="event.stopPropagation();selectOdTier('${session.id}',${i})"
           style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;cursor:pointer;
           background:${isSel ? session.color : 'rgba(255,255,255,.06)'};
-          color:${isSel ? '#0D0F14' : 'var(--text3)'};
+          color:${isSel ? 'var(--onaccent)' : 'var(--text3)'};
           border:1px solid ${isSel ? session.color : 'var(--border)'}">${t.label}</button>`;
       }).join('');
 
@@ -3737,7 +3752,7 @@ function openSessionDetail(idx) {
 
   // Lift B skip warning
   if(skipDay) {
-    html += `<div class="card" style="border-color:rgba(255,51,102,.3);background:var(--lift-tint);margin-bottom:12px">
+    html += `<div class="card" style="border-color:rgba(242,114,105,.3);background:var(--lift-tint);margin-bottom:12px">
       <div style="font-size:14px;font-weight:700;color:var(--lift);margin-bottom:4px">🚫 Lift B — BB too low</div>
       <div style="font-size:13px;color:var(--text2)">Mobility + light walk only. Skipping is the correct call.</div>
     </div>`;
@@ -3798,7 +3813,7 @@ function openSessionDetail(idx) {
   } else {
     btn.innerHTML = `📋 Log as Today's Session${isShifted?' (Shifted)':''}`;
     btn.style.background = 'var(--green)';
-    btn.style.color = '#0D0F14';
+    btn.style.color = 'var(--onaccent)';
   }
 
   // Show detail, hide list
@@ -4138,7 +4153,7 @@ function saveLog(opts) {
         flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--lift-tint);color:var(--lift)';
         flagEl.textContent = '⚠️ Stage 2 — systolic ≥140 or diastolic ≥90. Discuss with your doctor.';
       } else if(sys >= 130 || dia >= 80) {
-        flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--cardio-tint);color:#c8b400';
+        flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--cardio-tint);color:var(--cardio)';
         flagEl.textContent = '⚠️ Elevated — systolic ≥130 or diastolic ≥80.';
       } else {
         flagEl.style.display = 'none';
@@ -6167,7 +6182,7 @@ function showNudgePopup(n) {
       <button onclick="hideNudgePopup()" aria-label="Dismiss" style="background:none;border:none;color:var(--text3);font-size:18px;line-height:1;cursor:pointer;padding:0 2px">✕</button>
     </div>
     <div style="font-size:13px;color:var(--text2);line-height:1.5;margin-top:4px">${esc(n.body)}</div>
-    ${act ? `<button onclick="hideNudgePopup();${act[1]}" style="margin-top:10px;background:var(--green);color:#0D0F14;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer">${act[0]}</button>` : ''}
+    ${act ? `<button onclick="hideNudgePopup();${act[1]}" style="margin-top:10px;background:var(--accent);color:var(--onaccent);border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer">${act[0]}</button>` : ''}
   </div>`;
 }
 function hideNudgePopup() {
@@ -6695,7 +6710,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v33 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v34 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6715,12 +6730,10 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.3 · New Trends';
-const UPDATE_NOTES   = `Trends now opens with adherence, then Recovery: sleep score, readiness and body battery over the last 7 days, with HRV, resting heart rate and VO₂ under "Also tracked".
+const UPDATE_VERSION = 'v3.4 · One look';
+const UPDATE_NOTES   = `Session, Log, Nicotine and Settings now use the same colours as Today and Trends: one coral accent for the main button and the selected pill, muted session colours, and green, orange and red only for status.
 
-Block 4 goals and body weight follow. Weight is shown as a weak signal, never a pass or fail. Session history and pattern insights are folded away until you tap them.
-
-The old 7-day cards and the separate VO₂ card are gone; nothing was removed from your data.`;
+Under the hood, repeated inline styles moved into shared classes. Nothing about your data or how notes are written changed.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
