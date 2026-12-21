@@ -1002,7 +1002,6 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
         <div class="tile-note" id="bb-sub">—</div>
       </div>
     </div>
-    <div id="spo2-accum-line" style="display:none;font-size:11px"></div>
 
     <!-- Session + minimums -->
     <div class="card sess-card">
@@ -2393,7 +2392,6 @@ function renderMetrics(data) {
     sn.textContent = [word, slHrs !== null ? `${slHrs} hrs` : ''].filter(Boolean).join(' · ') || '—';
     sn.style.color = col;
   }
-  renderSpo2Accum(data.daily || []);
 
   // Training readiness — snapshot only
   const tr = n(snap.training_readiness);
@@ -4475,14 +4473,6 @@ function computeFlags(snap, daily) {
   if(rhr !== null && rhr > 60)
     flags.push({ key:'elevated_rhr', label:'Elevated RHR', severity: rhr > 66 ? 'red' : 'amber', value:rhr });
 
-  // 6. SpO2 accumulator — 3+ nights flagged
-  const spo2Days = (daily || []).slice(0, 14).filter(r => {
-    const v = n(r.avg_spo2 ?? r.spo2_avg);
-    return v !== null && v < 95;
-  }).length;
-  if(spo2Days >= 3)
-    flags.push({ key:'spo2_concern', label:`SpO2 <95% on ${spo2Days} of last 14 nights`, severity: spo2Days >= 6 ? 'red' : 'amber', value:spo2Days });
-
   // 7. BP elevated (most recent reading)
   const bpLogs = getAllBPLogs();
   if(bpLogs.length) {
@@ -4522,25 +4512,6 @@ function computeFlags(snap, daily) {
     flags.push({ key:'low_tr', label:'Low training readiness', severity: tr < 25 ? 'red' : 'amber', value:tr });
 
   return flags;
-}
-
-// ══════════════════════════════════════════════════════════
-//  SpO2 ACCUMULATOR
-// ══════════════════════════════════════════════════════════
-
-function renderSpo2Accum(daily) {
-  const line = document.getElementById('spo2-accum-line');
-  if(!line) return;
-  const n = v => { const x = parseFloat(v); return isNaN(x) ? null : x; };
-  const flagged = (daily || []).slice(0, 14).filter(r => {
-    const v = n(r.avg_spo2 ?? r.spo2_avg);
-    return v !== null && v < 95;
-  });
-  if(flagged.length < 3) { line.style.display = 'none'; return; }
-  const color = flagged.length >= 6 ? 'var(--lift)' : 'var(--cardio)';
-  line.style.display = 'block';
-  line.style.color   = color;
-  line.innerHTML = `⚠️ SpO₂ &lt;95% on <strong>${flagged.length}</strong> of last 14 nights`;
 }
 
 // ══════════════════════════════════════════════════════════
@@ -5035,18 +5006,16 @@ ${isMorn ? `Morning schema:
   "capacity": "1 sentence: HRV + BB verdict — physical and cognitive load read",
   "today_session": "1 sentence: exactly what to do, where, when — weights if lifting",
   "this_week": "1 sentence: week adherence context and current focus",
-  "tomorrow": "1 sentence: tomorrow session, shift context, key BB threshold",
-  "spo2_note": "1 sentence if SpO2 flag is active and actionable today, else empty string"
+  "tomorrow": "1 sentence: tomorrow session, shift context, key BB threshold"
 }` : `Evening schema:
 {
   "headline": "1 sentence: tonight's key state in 10-15 words",
-  "note": "3-4 sentences flowing prose: today recap → tonight's single biggest recovery lever → tomorrow preview with BB threshold → one concrete bedtime action",
-  "spo2_note": "1 sentence if SpO2 flag is active and actionable tonight, else empty string"
+  "note": "3-4 sentences flowing prose: today recap → tonight's single biggest recovery lever → tomorrow preview with BB threshold → one concrete bedtime action"
 }`}
 
 ${isMorn
-  ? `Morning rules: last_night leads with the quality split (score, hours, deep, REM) and what it means — not just the numbers. capacity gives a clear load verdict. today_session is exact — name the movement, load, and location; it is the PLAN for today, never state or imply it is already done. CHECK SESSION NOTES FIRST: if a recent note (especially one from yesterday) explicitly states a plan for today — e.g. "doing Lift B tomorrow" logged the day before — that stated plan governs today_session; only fall back to the default cycle-day recommendation in SESSION below if no note addresses today. If off work drop all station/shift/call refs and use home/gym framing. this_week is one sharp read of the current 6-day cycle's MINIMUMS, using the exact THIS CYCLE facts in METRICS (which minimum is done, which is open); a done minimum is named as a win, an open one as the next easy window, and days without a session are never counted against him. tomorrow previews the session type and the key metric threshold — check SESSION NOTES for an explicit stated plan for tomorrow first and use it over the default TOMORROW block if present. spo2_note: his apnea is positional and treated with CPAP; mention SpO2 only if there is a specific action for today; never explain the problem at length.${isNoWake ? ' Wake BB unavailable — use readiness/HRV instead.' : ''}${isNoSlp ? ' Sleep data unavailable — do not cite sleep score or hours as fact.' : ''} BB: wake BB drives today's session tier — normal context, not a concern by default. Only frame it as a warning sign if BB flag in METRICS is YES.`
-  : `Evening rules: headline states his condition right now. note flows as prose. CRITICAL — obey SESSION STATUS TODAY exactly: if COMPLETED, open by acknowledging the session he did today — say "today", never "this morning" or any other specific time of day, since the session may have been logged at any point in the day. A completed day is DONE, full stop — this applies identically whether it was the day's default/nominal session or a shifted one. Do NOT suggest, reference, or imply there's still time tonight for the SESSION field's default recommendation below, or for any additional training — the SESSION field describes what the cycle nominally called for, not an outstanding task; once something is logged, it is moot and must not be mentioned as pending. If NOT LOGGED, you must NOT claim or imply he trained — say plainly the session isn't logged, then decide based on bb_current (his state right now): if bb_current is reasonable, give a brief "if you can still get it in tonight" nudge with the specific session; if bb_current is low enough that training would dig into reserves (roughly under 30), recommend shifting it to tomorrow instead. Never infer completion from the recommendation card. Then name the single biggest recovery lever for tonight, preview tomorrow's session and BB threshold — CHECK SESSION NOTES FIRST for an explicit plan he stated for tomorrow (e.g. deciding today to shift a lift to tomorrow); if one exists, preview THAT as tomorrow's plan instead of the default TOMORROW block given below — and close with one concrete bedtime action. If returning to shift tomorrow, call it out explicitly. spo2_note: only if actionable tonight, never a lengthy explanation. BB: use bb_current as his state right now — bb_wake was the morning starting point and drives workout tiers only. A same-day wake-to-current dip is normal after activity and should NOT be called out by default. Only mention a BB concern, and only then, if BB flag in METRICS is YES — use the given reason, don't invent your own.`}
+  ? `Morning rules: last_night leads with the quality split (score, hours, deep, REM) and what it means — not just the numbers. capacity gives a clear load verdict. today_session is exact — name the movement, load, and location; it is the PLAN for today, never state or imply it is already done. CHECK SESSION NOTES FIRST: if a recent note (especially one from yesterday) explicitly states a plan for today — e.g. "doing Lift B tomorrow" logged the day before — that stated plan governs today_session; only fall back to the default cycle-day recommendation in SESSION below if no note addresses today. If off work drop all station/shift/call refs and use home/gym framing. this_week is one sharp read of the current 6-day cycle's MINIMUMS, using the exact THIS CYCLE facts in METRICS (which minimum is done, which is open); a done minimum is named as a win, an open one as the next easy window, and days without a session are never counted against him. tomorrow previews the session type and the key metric threshold — check SESSION NOTES for an explicit stated plan for tomorrow first and use it over the default TOMORROW block if present. Do not mention SpO2; he is on CPAP long term and knows.${isNoWake ? ' Wake BB unavailable — use readiness/HRV instead.' : ''}${isNoSlp ? ' Sleep data unavailable — do not cite sleep score or hours as fact.' : ''} BB: wake BB drives today's session tier — normal context, not a concern by default. Only frame it as a warning sign if BB flag in METRICS is YES.`
+  : `Evening rules: headline states his condition right now. note flows as prose. CRITICAL — obey SESSION STATUS TODAY exactly: if COMPLETED, open by acknowledging the session he did today — say "today", never "this morning" or any other specific time of day, since the session may have been logged at any point in the day. A completed day is DONE, full stop — this applies identically whether it was the day's default/nominal session or a shifted one. Do NOT suggest, reference, or imply there's still time tonight for the SESSION field's default recommendation below, or for any additional training — the SESSION field describes what the cycle nominally called for, not an outstanding task; once something is logged, it is moot and must not be mentioned as pending. If NOT LOGGED, you must NOT claim or imply he trained — say plainly the session isn't logged, then decide based on bb_current (his state right now): if bb_current is reasonable, give a brief "if you can still get it in tonight" nudge with the specific session; if bb_current is low enough that training would dig into reserves (roughly under 30), recommend shifting it to tomorrow instead. Never infer completion from the recommendation card. Then name the single biggest recovery lever for tonight, preview tomorrow's session and BB threshold — CHECK SESSION NOTES FIRST for an explicit plan he stated for tomorrow (e.g. deciding today to shift a lift to tomorrow); if one exists, preview THAT as tomorrow's plan instead of the default TOMORROW block given below — and close with one concrete bedtime action. If returning to shift tomorrow, call it out explicitly. Do not mention SpO2; he is on CPAP long term and knows. BB: use bb_current as his state right now — bb_wake was the morning starting point and drives workout tiers only. A same-day wake-to-current dip is normal after activity and should NOT be called out by default. Only mention a BB concern, and only then, if BB flag in METRICS is YES — use the given reason, don't invent your own.`}
 
 BLOCK 4 OVERRIDE (wins over anything above that conflicts): the cycle-day session in SESSION is an optional suggestion, not an obligation. If nothing is logged today, do not call it missed and do not push a late session; at most name which minimum is still open and the easiest window for it. If he is home on leave, do not send him to the station gym. Quote lift loads exactly as given in LIFT WEIGHTS. In the evening note the concrete bedtime action is usually the CPAP mask (weakest nights: the night before a tour and Cycle Day 5) or the 22:45–23:00 home bedtime. If an exam date is set, one short clause on study is welcome; otherwise leave it alone.
 
@@ -5117,7 +5086,6 @@ function briefBodyHtml(resp, period) {
          + row('💪','Today:', resp.today_session)
          + row('📊','This week:', resp.this_week)
          + row('📅','Tomorrow:', resp.tomorrow);
-    if(resp.spo2_note) html += `<div style="font-size:12px;color:var(--text3);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">· ${resp.spo2_note}</div>`;
     return html;
   }
   // Evening prose format (and legacy cached morning notes)
@@ -5126,8 +5094,7 @@ function briefBodyHtml(resp, period) {
   const sc   = resp.session_call    ? `<div style="font-size:13px;color:var(--green);margin-bottom:5px">💪 ${resp.session_call}</div>` : '';
   const tf   = resp.tomorrow_flag   ? `<div style="font-size:13px;color:var(--cardio);margin-bottom:5px">📅 ${resp.tomorrow_flag}</div>` : '';
   const ra   = resp.recovery_action ? `<div style="font-size:13px;color:var(--swim);margin-bottom:5px">🔋 ${resp.recovery_action}</div>` : '';
-  const spo  = resp.spo2_note       ? `<div style="font-size:12px;color:var(--text3);margin-top:6px;padding-top:8px;border-top:1px solid var(--border)">· ${resp.spo2_note}</div>` : '';
-  return hl + note + sc + tf + ra + spo;
+  return hl + note + sc + tf + ra;
 }
 
 function renderBriefResponse(resp, generatedAt, period, fromCache) {
@@ -6799,7 +6766,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v36 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v37 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6819,10 +6786,8 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.6 · Calmer Today';
-const UPDATE_NOTES   = `The top of Today is two pills: the cycle day and one status (shift, or leave with its end date). "On leave" no longer shows twice, and the run badge is gone because the minimums card already says it, with the days left in orange.
-
-"Cycle N of 12" now lives on Trends. The baby and exam tags left Today; the dates stay in Settings for the coach note. "Set off-work period" moved into Settings under FMLA leave as "Back at work".`;
+const UPDATE_VERSION = 'v3.7 · SpO₂ warning removed';
+const UPDATE_NOTES   = `The SpO₂ warning line is gone from Today, and the coach note no longer gets an SpO₂ flag or adds an SpO₂ line. Your CPAP is a given, so it stays quiet.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
