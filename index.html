@@ -236,6 +236,67 @@ body{
 .brief-old summary span{font-size:12px;font-weight:600;color:var(--text3)}
 .brief-old .brief-body{margin-top:10px;font-size:14px}
 
+
+/* ── Trends (v3.3) ───────────────────────────────────────── */
+.t-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+.t-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.t-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800}
+.t-title .ico-chip{width:28px;height:28px;border-radius:9px}
+.t-title .ico-chip svg{width:16px;height:16px}
+.t-meta{font-size:11px;font-weight:600;color:var(--text2);text-align:right}
+.t-big{font-size:22px;font-weight:800;color:var(--green)}
+.day-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.day-cell{text-align:center}
+.day-mark{height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;box-sizing:border-box;background:var(--card2);color:var(--text3);border:1px solid transparent}
+.day-mark.cycle{background:var(--green-tint);color:var(--green);border-color:var(--green)}
+.day-mark.bonus{background:var(--swim-tint);color:var(--swim)}
+.day-mark.today{border-color:var(--border2)}
+.day-mark.tappable{cursor:pointer}
+.day-lbl{font-size:10px;font-weight:600;color:var(--text2);margin-top:4px}
+.legend{display:flex;gap:16px;font-size:11px;font-weight:600;color:var(--text2);margin-top:12px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.rec-row{display:flex;align-items:center;gap:12px;padding-top:12px;margin-top:12px;border-top:1px solid var(--border)}
+.rec-row .main{flex:1;min-width:0}
+.rec-num{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.rec-num b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.rec-num span{font-size:12px;font-weight:600;color:var(--text2)}
+.rec-note{font-size:11px;font-weight:600;margin-top:2px}
+.bars{display:flex;align-items:flex-end;flex-shrink:0}
+.bars>div{flex:1;border-radius:3px;min-height:3px}
+.bars.big{gap:5px;height:46px;width:150px}
+.bars.small{gap:4px;height:26px;width:96px}
+.bars.small>div{border-radius:2px}
+.also-head{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+.also-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.also-row .lbl{width:88px;flex-shrink:0}
+.also-row .lbl b{display:block;font-size:13px;font-weight:700}
+.also-row .lbl em{display:block;font-style:normal;font-size:11px;font-weight:600;margin-top:1px}
+.also-row .val{flex:1;font-size:18px;font-weight:800}
+.also-row .val span{font-size:11px;font-weight:600;color:var(--text2)}
+.cycle-row{display:flex;gap:4px;margin-top:10px}
+.cycle-row>div{flex:1;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;box-sizing:border-box;background:var(--card2);color:var(--text3);border:1px solid transparent}
+.cycle-row>div.both{background:var(--green-tint);color:var(--green)}
+.cycle-row>div.one{background:var(--orange-tint);color:var(--orange)}
+.cycle-row>div.cur{border-color:var(--border2)}
+.goal-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:13px}
+.goal-row span:first-child{color:var(--text2)}
+.goal-row span:last-child{font-weight:700;text-align:right}
+.wt-top{display:flex;align-items:center;gap:12px;margin-top:12px}
+.wt-top .bars{gap:4px;height:44px;width:170px}
+.wt-top .bars>div{border-radius:2px}
+.wt-track{height:6px;border-radius:3px;background:var(--card2);margin-top:12px;overflow:hidden}
+.wt-track>div{height:100%;border-radius:3px;background:var(--accent)}
+.fold{background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.fold summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary .tt{flex:1}
+.fold summary b{display:block;font-size:14px;font-weight:700}
+.fold summary em{display:block;font-style:normal;font-size:12px;color:var(--text2);margin-top:1px}
+.fold summary svg{width:16px;height:16px;stroke:var(--text2);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.fold[open] summary svg{transform:rotate(90deg)}
+.fold .fold-body{padding:0 14px 12px;border-top:1px solid var(--border)}
+
 /* ── Bottom nav ──────────────────────────────────────────── */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;
@@ -1204,116 +1265,69 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     </div>
   </div>
 
-  <!-- Block adherence -->
-  <div class="card" id="adherence-card">
-    <div class="card-label">📅 Block Adherence</div>
-    <div style="margin-bottom:12px">
-      <div style="font-size:28px;font-weight:800;line-height:1" id="adh-week">—</div>
-      <div style="font-size:12px;color:var(--text3);margin-top:3px" id="adh-day-count">Day — of 84</div>
+  <!-- Adherence, first -->
+  <div class="t-card" id="adherence-card">
+    <div class="t-head">
+      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg></span>Block adherence</div>
+      <div style="text-align:right"><span class="t-big" id="adh-sessions">—</span><span class="t-meta"> sessions</span></div>
     </div>
-    <div style="display:flex;align-items:center;gap:14px">
-      <!-- Two rows of 6 dots -->
-      <div id="adherence-dots" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1"></div>
-      <!-- Sessions logged -->
-      <div style="text-align:center;flex-shrink:0">
-        <div style="font-size:32px;font-weight:800;line-height:1;color:var(--green)" id="adh-sessions">—</div>
-        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-top:4px">Sessions<br>Logged</div>
-      </div>
-    </div>
-    <div style="display:flex;gap:14px;font-size:11px;color:var(--text3);flex-wrap:wrap;margin-top:12px">
-      <span><span style="color:var(--green)">●</span> Done</span>
-      <span><span style="color:var(--border2)">●</span> Not logged</span>
+    <div class="day-grid" id="adherence-dots"></div>
+    <div class="legend">
+      <span><i style="background:var(--green-tint);border:1px solid var(--green)"></i>Cycle session</span>
+      <span><i style="background:var(--swim);opacity:.5"></i>Bonus</span>
+      <span><i style="background:var(--card2)"></i>Not logged</span>
     </div>
   </div>
 
-  <!-- Body weight -->
-  <div class="card" id="weight-card">
-    <div class="card-label">⚖️ Body Weight</div>
-    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px">
-      <div>
-        <span style="font-size:36px;font-weight:800;line-height:1" id="wt-current">—</span>
-        <span style="font-size:14px;color:var(--text3);margin-left:4px">lbs</span>
-      </div>
-      <div id="wt-delta"></div>
-      <div style="margin-left:auto" id="wt-target-label"></div>
+  <!-- Recovery, last 7 days -->
+  <div class="t-card" id="recovery-card">
+    <div class="t-head">
+      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>Recovery</div>
+      <div class="t-meta">Last 7 days</div>
     </div>
-    <div class="weight-bar-wrap" id="wt-progress-wrap" style="display:none">
-      <div class="weight-bar-fill" id="wt-bar"></div>
-    </div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px" id="wt-progress-label"></div>
-    <div>
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px">Last 14 days</div>
-      <div class="spark-wrap"><div class="spark-bars" id="wt-bars"></div></div>
-      <div class="spark-label-row" id="wt-bar-labels"></div>
-    </div>
+    <div id="rec-main"></div>
+    <div class="mini-label also-head">Also tracked</div>
+    <div id="rec-extra"></div>
   </div>
 
-  <!-- 7-day metrics -->
-  <div class="card">
-    <div class="card-label">📊 7-Day Metrics</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px">HRV (ms)</div>
-        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:8px" id="hrv-avg-label">7-day avg —ms</div>
-        <div class="spark-bars" id="hrv-spark"></div>
-        <div class="spark-label-row"><span>7d ago</span><span>Today</span></div>
-      </div>
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px">Sleep Score</div>
-        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:8px" id="sleep-avg-label">7-day avg —</div>
-        <div class="spark-bars" id="sleep-spark"></div>
-        <div class="spark-label-row"><span>7d ago</span><span>Today</span></div>
-      </div>
+  <!-- Block goals -->
+  <div class="t-card" id="block-goals-card">
+    <div class="t-head">
+      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg></span>Block 4 goals</div>
+      <div class="t-meta">Newborn block</div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px">Body Battery</div>
-        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:8px" id="bb-avg-label">7-day avg —</div>
-        <div class="spark-bars" id="bb-spark"></div>
-        <div class="spark-label-row"><span>7d ago</span><span>Today</span></div>
-      </div>
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px">Resting HR</div>
-        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:8px" id="hr-avg-label">7-day avg —bpm</div>
-        <div class="spark-bars" id="hr-spark"></div>
-        <div class="spark-label-row"><span>7d ago</span><span>Today</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- VO2 Max -->
-  <div class="card" id="block-goals-card">
-    <div class="card-label" style="color:var(--green)">🎯 Block 4 goals · Newborn block</div>
     <div id="block-goals-body"></div>
   </div>
 
-  <div class="card">
-    <div class="card-label">🫁 VO₂ Max</div>
-    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
-      <div>
-        <span style="font-size:36px;font-weight:800;line-height:1" id="vo2-trend-val">—</span>
-        <span style="font-size:13px;color:var(--text3);margin-left:4px">mL/kg/min</span>
+  <!-- Body weight -->
+  <div class="t-card" id="weight-card">
+    <div class="t-head">
+      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l3 18H3zM9 8a3 3 0 006 0"/></svg></span>Body weight</div>
+      <div class="t-meta" id="wt-target-label"></div>
+    </div>
+    <div class="wt-top">
+      <div style="flex:1;min-width:0">
+        <span style="font-size:26px;font-weight:800;letter-spacing:-.02em" id="wt-current">—</span><span class="t-meta"> lbs</span>
+        <div class="rec-note" style="color:var(--text2)" id="wt-delta"></div>
       </div>
-      <div id="vo2-trend-badge"></div>
+      <div class="bars" id="wt-bars" aria-hidden="true"></div>
     </div>
-    <div style="font-size:12px;color:var(--text3);margin-top:6px" id="vo2-trend-date"></div>
-    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)" id="vo2-context">
-      Block 4 goal: back above 39.5. Long-term 42+ held for good (about 45 is a comfortable margin). Running is the only lever: one easy outdoor GPS run per cycle, 20+ min. Garmin updates VO₂ from outdoor GPS runs or a treadmill with a chest strap, not from swimming or lifting.
-    </div>
+    <div class="wt-track" id="wt-progress-wrap" style="display:none"><div id="wt-bar" style="width:0%"></div></div>
+    <div class="t-meta" style="text-align:left;margin-top:6px" id="wt-progress-label">Weak signal. Expect it to move slowly; never a pass or fail.</div>
   </div>
 
-  <!-- Session history / running log -->
-  <div class="card" id="running-log-card" style="display:none">
-    <div class="card-label">📋 Session History</div>
-    <div id="running-log-list"></div>
-  </div>
-
-  <!-- Pattern insights -->
-  <div class="card" id="insights-card" style="display:none">
-    <div class="card-label" style="color:var(--swim)">🔬 Pattern Insights</div>
-    <div id="insights-list"></div>
-    <div style="font-size:10px;color:var(--text3);margin-top:10px">Based on your logged entries paired with Garmin data</div>
-  </div>
+  <!-- Collapsed lists -->
+  <details class="fold" id="running-log-card" style="display:none">
+    <summary><div class="tt"><b>Session history</b><em id="running-log-sub"></em></div><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></summary>
+    <div class="fold-body" id="running-log-list"></div>
+  </details>
+  <details class="fold" id="insights-card" style="display:none">
+    <summary><div class="tt"><b>Pattern insights</b><em id="insights-sub"></em></div><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></summary>
+    <div class="fold-body">
+      <div id="insights-list"></div>
+      <div style="font-size:10px;color:var(--text3);margin-top:10px">Based on your logged entries paired with Garmin data</div>
+    </div>
+  </details>
 
 </div>
 
@@ -5141,9 +5155,7 @@ function renderTrends(data) {
   const trackDiff    = Math.round((today - Math.max(BLOCK_START.getTime(), TRACKING_START.getTime())) / 86400000);
   const blockDay     = blockDiff + 1;
   const weekNum      = getWeekNum();
-  document.getElementById('trends-sub').textContent  = `Cycle ${weekNum} of ${WEEK_TOTAL}`;
-  document.getElementById('adh-week').textContent    = `Cycle ${weekNum} of ${WEEK_TOTAL}`;
-  document.getElementById('adh-day-count').textContent = `Day ${blockDay} of ${WEEK_TOTAL * 6}`;
+  document.getElementById('trends-sub').textContent  = `Cycle ${weekNum} of ${WEEK_TOTAL} · Day ${Math.max(1, blockDay)} of ${WEEK_TOTAL * 6}`;
 
   // Helper: any on-demand session logged for a given date
   function hasOnDemand(dateStr) {
@@ -5164,102 +5176,90 @@ function renderTrends(data) {
   }
   document.getElementById('adh-sessions').textContent = sessionCount;
 
-  // Last 12 days adherence dots — 2 rows of 6
+  // Last 12 days, two rows of 6
   const dots = [];
   for(let i=11; i>=0; i--) {
     const ds       = offsetISO(-i);
     const cycleLog = S.getJSON('session_log_' + ds);
     const odLogged = hasOnDemand(ds);
-    const anySession = cycleLog || odLogged;
-    const isCycle  = cycleLog && !cycleLog.onDemand; // green = cycle session
-    const d        = new Date(ds+'T12:00:00');
-    const lbl      = d.toLocaleDateString('en-US',{weekday:'narrow'});
-    const isToday  = i === 0;
-    const stretch  = getStretchLog(ds);
-    const nicMet   = nicGoalMet(ds);
-
-    let bg = 'rgba(255,255,255,.06)', color = 'var(--text3)', icon = '·';
-    if(anySession) {
-      if(isCycle) { bg = 'var(--green-tint)';  color = 'var(--green)'; }
-      else        { bg = 'var(--swim-tint)';    color = 'var(--swim)';  } // cyan = on-demand only
-      icon = '✓';
-    }
-    if(isToday && !anySession) { bg = 'rgba(255,255,255,.1)'; }
-
-    // Build box-shadow: stretch = outer purple ring, nicotine = inner orange ring
-    const shadows = [];
-    if(stretch) shadows.push('0 0 0 2.5px var(--mobility)');
-    if(nicMet)  shadows.push('inset 0 0 0 2px var(--orange)');
-    const shadowStyle = shadows.length ? `box-shadow:${shadows.join(',')};` : '';
-
-    const tappable  = anySession ? ' tappable' : '';
+    const isCycle  = cycleLog && !cycleLog.onDemand;
+    const cls = isCycle ? 'cycle' : (cycleLog || odLogged) ? 'bonus' : '';
+    const lbl = new Date(ds+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'});
     const clickAttr = cycleLog ? `onclick="showDayDetail('${ds}')"` : '';
-    dots.push(`<div style="text-align:center">
-      <div class="adh-dot${tappable}" style="background:${bg};color:${color};${shadowStyle}${isToday&&!anySession?'border:1.5px solid rgba(255,255,255,.2)':''}" ${clickAttr}>${icon}</div>
-      <div style="font-size:8px;color:var(--text3);margin-top:3px;font-weight:600">${lbl}</div>
+    dots.push(`<div class="day-cell">
+      <div class="day-mark ${cls}${i===0?' today':''}${cycleLog?' tappable':''}" ${clickAttr}>${cls ? '✓' : '·'}</div>
+      <div class="day-lbl">${lbl}</div>
     </div>`);
   }
   document.getElementById('adherence-dots').innerHTML = dots.join('');
   renderRunningLog();
 
-  // ── Sparklines ─────────────────────────────────────────
+  // ── Recovery: last 7 days ──────────────────────────────
   // Every daily row's columns belong to its own date (sleep = the night woken from that
-  // morning), so yesterday's row already holds yesterday's own sleep. Today's sleep lives only
-  // in the snapshot until tomorrow's 6 AM full sync writes today's row — add it as a today
-  // point, and only when the snapshot is dated today and Garmin has produced a score yet.
+  // morning). Today's values live only in the snapshot until tomorrow's 6 AM sync writes
+  // today's row, so add them as a today point when the snapshot is dated today.
   const snap = data?.snap || {};
   const last7 = daily.filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);
-  const todaySleep = (snap.date === todayISO() && n(snap.sleep_score) !== null && !last7.some(r => r.date === snap.date))
-    ? [{ date: snap.date, sleep_score: snap.sleep_score, sleep_hrs: snap.sleep_hrs, deep_min: snap.deep_min, rem_min: snap.rem_min }]
-    : [];
-  const hrvVals   = last7.map(r=>n(r.hrv_ms)).filter(v=>v!==null);
-  const sleepVals = [...last7, ...todaySleep].slice(-7).map(r=>n(r.sleep_score)).filter(v=>v!==null);
-  const bbVals    = last7.map(r=>n(r.bb_wake)??n(r.bb_high)).filter(v=>v!==null);
-  const hrVals    = last7.map(r=>n(r.resting_hr)).filter(v=>v!==null);
+  const snapToday = snap.date === todayISO() && !last7.some(r => r.date === snap.date);
+  const series = (rowFn, snapVal) => {
+    const vals = last7.map(rowFn).filter(v => v !== null);
+    if(snapToday && snapVal !== null) vals.push(snapVal);
+    return vals.slice(-7);
+  };
+  const sleepVals = series(r => n(r.sleep_score), n(snap.sleep_score));
+  const trVals    = series(r => n(r.training_readiness), n(snap.training_readiness));
+  const bbVals    = series(r => n(r.bb_wake) ?? n(r.bb_high), n(snap.bb_wake));
+  const hrvVals   = last7.map(r => n(r.hrv_ms)).filter(v => v !== null);
+  const hrVals    = last7.map(r => n(r.resting_hr)).filter(v => v !== null);
+  const vo2Rows   = daily.filter(r=>r.date&&n(r.vo2_max)!==null).sort((a,b)=>a.date.localeCompare(b.date));
+  const vo2Vals   = vo2Rows.slice(-7).map(r => n(r.vo2_max));
+  const vo2Row    = vo2Rows[vo2Rows.length-1];
+  const vo2       = vo2Row ? n(vo2Row.vo2_max) : null;
 
-  if(hrvVals.length) {
-    const avg = Math.round(hrvVals.reduce((a,b)=>a+b)/hrvVals.length);
-    document.getElementById('hrv-avg-label').textContent = `7-day avg: ${avg}ms`;
-    renderSparkline('hrv-spark', hrvVals, v => v>=33?'var(--green)':v>=27?'var(--swim)':'var(--cardio)');
-  }
-  if(sleepVals.length) {
-    const avg = Math.round(sleepVals.reduce((a,b)=>a+b)/sleepVals.length);
-    document.getElementById('sleep-avg-label').textContent = `7-day avg: ${avg}/100`;
-    renderSparkline('sleep-spark', sleepVals, v => v>=70?'var(--green)':v>=50?'var(--cardio)':'var(--lift)');
-  }
-  if(bbVals.length) {
-    const avg = Math.round(bbVals.reduce((a,b)=>a+b)/bbVals.length);
-    document.getElementById('bb-avg-label').textContent = `7-day avg: ${avg}`;
-    renderSparkline('bb-spark', bbVals, v => v>=50?'var(--green)':v>=35?'var(--cardio)':'var(--lift)');
-  }
-  if(hrVals.length) {
-    const avg = Math.round(hrVals.reduce((a,b)=>a+b)/hrVals.length);
-    document.getElementById('hr-avg-label').textContent = `7-day avg: ${avg} bpm`;
-    // Lower resting HR = better, invert color logic
-    renderSparkline('hr-spark', hrVals, v => v<=58?'var(--green)':v<=65?'var(--cardio)':'var(--lift)');
-  }
+  const avgOf = a => a.length ? a.reduce((x,y)=>x+y)/a.length : null;
+  const G='var(--green)', O='var(--orange)', A='var(--alert)';
+  const sleepCol = v => v>=70?G:v>=50?O:A;
+  const trCol    = v => v>=60?G:v>=40?O:A;
+  const bbCol    = v => v>=50?G:v>=20?O:A;
+  const hrvCol   = v => v>=33?G:v>=27?O:A;
+  const hrCol    = v => v<=58?G:v<=65?O:A;      // lower resting HR is better
+  const bars = (vals, colFn, cls) => {
+    if(!vals.length) return `<div class="bars ${cls}"></div>`;
+    const mx = Math.max(...vals), mn = Math.min(...vals), rg = mx - mn || 1;
+    return `<div class="bars ${cls}" aria-hidden="true">` + vals.map((v,i) =>
+      `<div style="height:${Math.round(((v-mn)/rg)*70+22)}%;background:${colFn(v)};opacity:${i===vals.length-1?1:.5}"></div>`).join('') + '</div>';
+  };
+  const mainRow = (label, vals, colFn, wordFn) => {
+    const av = avgOf(vals);
+    return `<div class="rec-row"><div class="main">
+        <div class="mini-label">${label}</div>
+        <div class="rec-num"><b>${av === null ? '—' : Math.round(av)}</b><span>avg</span></div>
+        <div class="rec-note" style="color:${av === null ? 'var(--text3)' : colFn(av)}">${av === null ? 'No data yet' : wordFn(av)}</div>
+      </div>${bars(vals, colFn, 'big')}</div>`;
+  };
+  document.getElementById('rec-main').innerHTML =
+      mainRow('Sleep score', sleepVals, sleepCol, v => v>=70?'Good':v>=50?'Fair':'Poor')
+    + mainRow('Readiness', trVals, trCol, v => trLabel(Math.round(v)))
+    + mainRow('Body battery', bbVals, bbCol, v => v>=50?'Good':v>=35?'Moderate':v>=20?'Low':'Very low');
 
-  // ── VO2 ────────────────────────────────────────────────
-  const vo2Rows = daily.filter(r=>r.date&&n(r.vo2_max)!==null).sort((a,b)=>b.date.localeCompare(a.date));
-  const vo2Row  = vo2Rows[0];
-  const vo2     = vo2Row ? n(vo2Row.vo2_max) : null;
+  const extraRow = (label, vals, colFn, unit, noteTxt, noteCol, decimals) => {
+    const av = avgOf(vals);
+    const shown = av === null ? '—' : (decimals ? (Math.round(av*10)/10) : Math.round(av));
+    return `<div class="also-row"><div class="lbl"><b>${label}</b><em style="color:${noteCol}">${noteTxt}</em></div>
+      <div class="val">${shown}<span> ${unit}</span></div>${bars(vals, colFn, 'small')}</div>`;
+  };
+  const hrvAv = avgOf(hrvVals), hrAv = avgOf(hrVals);
+  let vo2Note = 'No reading yet', vo2NoteCol = 'var(--text3)';
   if(vo2 !== null) {
-    document.getElementById('vo2-trend-val').textContent  = vo2;
-    const el = document.getElementById('vo2-trend-val');
-    el.style.color = vo2>39.5?'var(--green)':'var(--cardio)';
-    document.getElementById('vo2-trend-badge').innerHTML  = makeBadge(
-      vo2>39.5?'↑ Above 39.5':'→ Goal: above 39.5',
-      vo2>39.5?'badge-green':'badge-yellow'
-    );
-    if(vo2Row?.date) {
-      const daysSince = Math.round((new Date()-new Date(vo2Row.date+'T12:00:00'))/86400000);
-      const fmt = new Date(vo2Row.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-      let note = `Last updated by Garmin: ${fmt}`;
-      if(daysSince>14) note += ` · ${daysSince} days ago — no qualifying workout has triggered an update recently`;
-      else if(daysSince>7) note += ` · ${daysSince} days ago`;
-      document.getElementById('vo2-trend-date').textContent = note;
-    }
+    const daysSince = Math.round((new Date()-new Date(vo2Row.date+'T12:00:00'))/86400000);
+    const fmt = new Date(vo2Row.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    if(daysSince > 14) { vo2Note = `${daysSince} days since Garmin updated`; vo2NoteCol = O; }
+    else { vo2Note = vo2 > 39.5 ? 'Above the 39.5 goal' : `Goal above 39.5 · ${fmt}`; vo2NoteCol = vo2 > 39.5 ? G : 'var(--text2)'; }
   }
+  document.getElementById('rec-extra').innerHTML =
+      extraRow('HRV', hrvVals, hrvCol, 'ms', hrvAv === null ? 'No data yet' : hrvAv>=37?'Strong':hrvAv>=33?'Normal':hrvAv>=29?'Below baseline':'Flag', hrvAv === null ? 'var(--text3)' : hrvCol(hrvAv))
+    + extraRow('Resting HR', hrVals, hrCol, 'bpm', hrAv === null ? 'No data yet' : hrAv<=58?'Steady':hrAv<=65?'A little high':'High', hrAv === null ? 'var(--text3)' : hrCol(hrAv))
+    + extraRow('VO₂ max', vo2Vals, v => v>39.5?G:O, 'mL/kg/min', vo2Note, vo2NoteCol, true);
 
   renderBlockGoals(vo2);
 
@@ -5297,15 +5297,14 @@ function renderBlockGoals(vo2) {
   for(let c = 1; c <= WEEK_TOTAL; c++) {
     const x = cycles[c-1];
     const both = x && x.run && x.lift, one = x && (x.run || x.lift);
-    const bg = both ? 'var(--green-tint)' : one ? 'var(--cardio-tint)' : 'rgba(255,255,255,.06)';
-    const col = both ? 'var(--green)' : one ? 'var(--cardio)' : 'var(--text3)';
-    const txt = both ? '✓' : one ? (x.run ? '🏃' : '🏋️') : c;
-    boxes.push(`<div style="flex:1;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:${bg};color:${col};${x && x.current ? 'border:1.5px solid rgba(255,255,255,.25)' : ''}">${txt}</div>`);
+    const mark = both ? '✓' : one ? (x.run ? 'R' : 'L') : c;
+    boxes.push(`<div class="${both ? 'both' : one ? 'one' : ''}${x && x.current ? ' cur' : ''}" title="Cycle ${c}">${mark}</div>`);
   }
-  const row = (label, val) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--border);font-size:13px"><span style="color:var(--text2)">${label}</span><span style="font-weight:700;text-align:right">${val}</span></div>`;
+  const row = (label, val) => `<div class="goal-row"><span>${label}</span><span>${val}</span></div>`;
   el.innerHTML = `
-    <div style="font-size:13px;color:var(--text2);margin-bottom:8px">Minimums (one run + one lift) in <strong style="color:var(--text)">${hit}</strong> of ${cycles.length || 0} cycle${cycles.length===1?'':'s'} so far · goal 10 of 12</div>
-    <div style="display:flex;gap:4px;margin-bottom:10px">${boxes.join('')}</div>
+    <div style="font-size:13px;color:var(--text2);margin-top:10px">Run and lift both done in <strong style="color:var(--text)">${hit}</strong> of ${cycles.length || 0} cycle${cycles.length===1?'':'s'} so far · goal 10 of ${WEEK_TOTAL}</div>
+    <div class="cycle-row">${boxes.join('')}</div>
+    <div style="font-size:11px;color:var(--text3);margin:6px 0 8px">✓ both · R run only · L lift only</div>
     ${row('Nicotine', `cap ${getNicGoal(todayISO())}/day · 0 by ${fmtShortDate(nicSchedule()[nicSchedule().length-1].from)}`)}
     ${row('CPAP', '70% of nights at 4 h+ (machine report)')}
     ${row('Strength', 'hold · no numeric targets')}
@@ -5313,66 +5312,45 @@ function renderBlockGoals(vo2) {
 }
 
 function renderWeightChart() {
-  // Collect last 14 days of logged weights
+  // Weight is a weak signal here: never a pass or fail, so no green or red on it.
   const entries = [];
   for(let i=13; i>=0; i--) {
     const log = loadLifestyleLog(offsetISO(-i));
     if(log?.weight) entries.push({date:log.date, w:log.weight, daysAgo:i});
   }
+  const target = parseFloat(getWeightTarget()) || null;
+  document.getElementById('wt-target-label').textContent = target ? `Goal ${target} lbs` : '';
+  if(!entries.length) { document.getElementById('wt-current').textContent = '—'; return; }
 
-  const wtCard = document.getElementById('weight-card');
-  if(!entries.length) {
-    wtCard.querySelector('#wt-current').textContent = '—';
-    return;
-  }
-
-  const latest   = entries[entries.length-1].w;
-  const prev     = entries.length>1 ? entries[entries.length-2].w : null;
-  const diff     = prev !== null ? Math.round((latest-prev)*10)/10 : null;
-  const target   = parseFloat(getWeightTarget()) || null;
-
+  const latest = entries[entries.length-1].w, first = entries[0];
   document.getElementById('wt-current').textContent = latest;
-  document.getElementById('wt-current').style.color =
-    diff===null?'var(--text)':diff<0?'var(--green)':diff>0?'var(--lift)':'var(--text)';
-
   const deltaEl = document.getElementById('wt-delta');
-  if(diff!==null) {
-    deltaEl.innerHTML = makeBadge(
-      diff<0?`↓ ${Math.abs(diff)} lbs`:diff>0?`↑ ${diff} lbs`:'stable',
-      diff<0?'badge-green':diff>0?'badge-red':'badge-gray'
-    );
-  }
+  if(entries.length > 1) {
+    const diff = Math.round((latest - first.w) * 10) / 10;
+    const span = first.daysAgo;
+    deltaEl.textContent = diff === 0 ? `Steady over ${span} days` : `${diff < 0 ? '−' : '+'}${Math.abs(diff)} lbs in ${span} days`;
+  } else deltaEl.textContent = '';
 
-  // Target progress
+  // Progress from the earliest weight logged in the last 120 days toward the goal
+  const wrap = document.getElementById('wt-progress-wrap');
   if(target) {
-    document.getElementById('wt-target-label').innerHTML =
-      `<span style="font-size:12px;color:var(--text3)">Target <strong style="color:var(--green)">${target} lbs</strong></span>`;
-    const wrap = document.getElementById('wt-progress-wrap');
-    const bar  = document.getElementById('wt-bar');
-    const lblEl = document.getElementById('wt-progress-label');
-    wrap.style.display = 'block';
-    const start   = Math.max(target, latest) + 10; // max axis
-    const pct     = Math.max(0, Math.min(100, ((latest-target)/(start-target))*100));
-    bar.style.cssText = `width:${pct}%;background:${latest<=target?'var(--green)':'var(--lift)'}`;
-    const toGo = Math.round((latest-target)*10)/10;
-    lblEl.textContent = toGo>0 ? `${toGo} lbs to target` : `✓ At or below target`;
-    lblEl.style.color = toGo<=0?'var(--green)':'var(--text3)';
+    let startW = null;
+    for(let i=120; i>=0 && startW === null; i--) { const l = loadLifestyleLog(offsetISO(-i)); if(l?.weight) startW = l.weight; }
+    const lbl = document.getElementById('wt-progress-label');
+    if(startW !== null && startW > target) {
+      const pct = Math.max(0, Math.min(100, ((startW - latest) / (startW - target)) * 100));
+      document.getElementById('wt-bar').style.width = pct + '%';
+      wrap.style.display = 'block';
+      const toGo = Math.round((latest - target) * 10) / 10;
+      lbl.textContent = (toGo > 0 ? `${toGo} lbs to the goal. ` : 'At or below the goal. ') + 'Weak signal; never a pass or fail.';
+    }
   }
 
-  // Weight sparkline (last 14 days)
-  if(entries.length>1) {
-    const vals = entries.map(e=>e.w);
-    // Weight sparkline sits inside spark-wrap already, use renderSparkline directly
-    renderSparkline('wt-bars', vals, v => {
-      if(!target) return 'var(--swim)';
-      return v<=target?'var(--green)':v<=target+5?'var(--cardio)':'var(--lift)';
-    });
-    const first = entries[0], last = entries[entries.length-1];
-    const firstD = new Date(first.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-    const lastD  = new Date(last.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-    document.getElementById('wt-bar-labels').innerHTML =
-      `<span>${firstD}</span><span>${lastD}</span>`;
-  }
+  // Last 14 days
+  const vals = entries.map(e => e.w);
+  const mx = Math.max(...vals), mn = Math.min(...vals), rg = mx - mn || 1;
+  document.getElementById('wt-bars').innerHTML = vals.map((v,i) =>
+    `<div style="height:${Math.round(((v-mn)/rg)*70+22)}%;background:var(--text2);opacity:${i===vals.length-1?1:.45}"></div>`).join('');
 }
 
 function renderInsights(daily) {
@@ -5422,6 +5400,8 @@ function renderInsights(daily) {
   const card = document.getElementById('insights-card');
   const list = document.getElementById('insights-list');
   list.innerHTML = insights.map(i=>`<div class="corr-item">${i}</div>`).join('');
+  const isub = document.getElementById('insights-sub');
+  if(isub) isub.textContent = `${insights.length} pattern${insights.length === 1 ? '' : 's'} so far`;
   card.style.display = 'block';
 }
 
@@ -5546,6 +5526,8 @@ function renderRunningLog() {
   const list = document.getElementById('running-log-list');
   if(!keys.length) { if(card) card.style.display='none'; return; }
   if(card) card.style.display='block';
+  const sub = document.getElementById('running-log-sub');
+  if(sub) sub.textContent = `${keys.length} logged session${keys.length === 1 ? '' : 's'}`;
 
   list.innerHTML = keys.map(ds => {
     const log = S.getJSON('session_log_' + ds);
@@ -6713,7 +6695,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v32 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v33 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6733,14 +6715,12 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.2 · A calmer Today';
-const UPDATE_NOTES   = `Today now shows only what the day hangs on: Readiness, Sleep and Body Battery, your session with the two minimums inside it, lozenges, stretch, blood pressure and weekly intensity.
+const UPDATE_VERSION = 'v3.3 · New Trends';
+const UPDATE_NOTES   = `Trends now opens with adherence, then Recovery: sleep score, readiness and body battery over the last 7 days, with HRV, resting heart rate and VO₂ under "Also tracked".
 
-The coach's note moved off Today. It pops up once to read; tap Got it and it is filed. The Brief button in the header opens it again, and it keeps the earlier ones. Nothing about when notes are written has changed.
+Block 4 goals and body weight follow. Weight is shown as a weak signal, never a pass or fail. Session history and pattern insights are folded away until you tap them.
 
-HRV, VO₂ Max and resting heart rate will live on Trends.
-
-New colours: muted session colours, green, orange and red only for status (with words), and one coral accent for the main action.`;
+The old 7-day cards and the separate VO₂ card are gone; nothing was removed from your data.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
