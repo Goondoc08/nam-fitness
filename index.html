@@ -944,7 +944,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="page-sub" id="log-date-sub">—</div>
     </div>
     <div id="log-saved-chip" style="display:none">
-      <span class="badge badge-green">✓ Saved</span>
+      <span class="badge badge-green" id="log-saved-text">✓ Saved</span>
     </div>
   </div>
 
@@ -963,12 +963,12 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <div style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:2px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
         <div class="log-row-label">📝 Session Notes</div>
-        <button onclick="clearSessionNote()" style="font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;border:1px solid var(--border)">Clear</button>
+        <button onclick="clearLogDay()" style="font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;border:1px solid var(--border)">Clear day</button>
       </div>
       <div id="session-logged-status" style="font-size:12px;color:var(--text3);margin-bottom:8px"></div>
       <textarea class="note-input" id="session-note-input"
         placeholder="Anything worth flagging — skipped because, forgot to log, modified on the fly…"
-        oninput="logState.sessionNote=this.value" rows="2"></textarea>
+        oninput="logState.sessionNote=this.value;scheduleLogSave(800)" rows="2"></textarea>
     </div>
 
     <!-- Body weight -->
@@ -980,7 +980,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div style="display:flex;align-items:baseline;gap:6px">
         <input type="number" class="weight-input" id="weight-input"
           placeholder="—" inputmode="decimal" step="0.1"
-          oninput="logState.weight=parseFloat(this.value)||null">
+          oninput="logState.weight=parseFloat(this.value)||null;scheduleLogSave(800)">
         <span style="font-size:13px;color:var(--text3);font-weight:600">lbs</span>
       </div>
     </div>
@@ -990,7 +990,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="log-row-label">🍺 Alcohol</div>
       <div class="stepper">
         <button class="stepper-btn" onclick="adjustLog('etoh',-1)">−</button>
-        <div class="stepper-val" id="etoh-val">0</div>
+        <div class="stepper-val" id="etoh-val">—</div>
         <button class="stepper-btn" onclick="adjustLog('etoh',1)">+</button>
         <span style="font-size:12px;color:var(--text3);margin-left:2px">drinks</span>
       </div>
@@ -1006,7 +1006,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
           <button class="stepper-btn" onclick="adjustLog('caffeineCups',1)">+</button>
           <span style="font-size:12px;color:var(--text3);margin-left:2px">cups</span>
         </div>
-        <select class="caf-select" id="caf-time" onchange="logState.caffeineTime=this.value">
+        <select class="caf-select" id="caf-time" onchange="logState.caffeineTime=this.value;scheduleLogSave(300)">
           <option value="">Last cup…</option>
           <option value="before-noon">Before noon</option>
           <option value="noon-2">Noon – 2pm</option>
@@ -1048,14 +1048,14 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
           <div class="log-row-sub">Cortisol/adrenal impact on recovery</div>
         </div>
         <label class="toggle-switch">
-          <input type="checkbox" id="acuity-toggle" onchange="toggleAcuity(this.checked)">
+          <input type="checkbox" id="acuity-toggle" onchange="toggleAcuity(this.checked,true)">
           <span class="toggle-slider"></span>
         </label>
       </div>
       <div id="acuity-note-wrap" style="display:none">
         <textarea class="note-input red-focus" id="acuity-note-input"
           placeholder="Brief note — what happened, outcome, how you're feeling…"
-          oninput="logState.acuityNote=this.value" rows="3"></textarea>
+          oninput="logState.acuityNote=this.value;scheduleLogSave(800)" rows="3"></textarea>
       </div>
     </div>
 
@@ -1065,22 +1065,22 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px">
         <div style="flex:1;text-align:center">
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:5px">Systolic</div>
-          <input type="number" class="form-input" id="bp-sys" placeholder="120" inputmode="numeric" min="60" max="250" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
+          <input type="number" class="form-input" id="bp-sys" oninput="scheduleLogSave(900)" placeholder="120" inputmode="numeric" min="60" max="250" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
         </div>
         <div style="font-size:22px;font-weight:300;color:var(--text3);padding-bottom:10px">/</div>
         <div style="flex:1;text-align:center">
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:5px">Diastolic</div>
-          <input type="number" class="form-input" id="bp-dia" placeholder="80" inputmode="numeric" min="30" max="150" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
+          <input type="number" class="form-input" id="bp-dia" oninput="scheduleLogSave(900)" placeholder="80" inputmode="numeric" min="30" max="150" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
         </div>
         <div style="flex:1;text-align:center">
           <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:5px">Pulse</div>
-          <input type="number" class="form-input" id="bp-pulse" placeholder="72" inputmode="numeric" min="30" max="220" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
+          <input type="number" class="form-input" id="bp-pulse" oninput="scheduleLogSave(900)" placeholder="72" inputmode="numeric" min="30" max="220" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
         </div>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px">
-        <button class="tog-btn act-blue" id="bp-time-morning"   onclick="setBPTime('morning')">Morning</button>
-        <button class="tog-btn"          id="bp-time-afternoon" onclick="setBPTime('afternoon')">Afternoon</button>
-        <button class="tog-btn"          id="bp-time-evening"   onclick="setBPTime('evening')">Evening</button>
+        <button class="tog-btn act-blue" id="bp-time-morning"   onclick="setBPTime('morning',true)">Morning</button>
+        <button class="tog-btn"          id="bp-time-afternoon" onclick="setBPTime('afternoon',true)">Afternoon</button>
+        <button class="tog-btn"          id="bp-time-evening"   onclick="setBPTime('evening',true)">Evening</button>
       </div>
       <div style="font-size:11px;color:var(--text3)">Morning reading before coffee is most clinically useful</div>
       <div id="bp-flag-inline" style="display:none;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4"></div>
@@ -1088,11 +1088,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 
   </div><!-- end log-card -->
 
-  <!-- Save -->
-  <div class="save-btn-wrap">
-    <button class="btn btn-green" onclick="saveLog()">💾 Save Today's Log</button>
-  </div>
-
+  <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px">Saves as you go</div>
   <div style="height:16px"></div>
 
   <!-- Recent entries -->
@@ -1307,7 +1303,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
         <div class="form-hint" id="nudge-status">—</div>
       </div>
 
-      <button class="btn btn-green" onclick="saveSettings()">Save Settings</button>
+      <div class="form-hint" id="settings-saved" style="text-align:center">Changes save as you go.</div>
 
       <div class="form-divider"></div>
 
@@ -1422,7 +1418,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       </div>
       <div class="stepper">
         <button class="stepper-btn" onclick="adjustNic(-1)">−</button>
-        <div class="stepper-val" id="nic-lozenge-val">0</div>
+        <div class="stepper-val" id="nic-lozenge-val">—</div>
         <button class="stepper-btn" onclick="adjustNic(1)">+</button>
       </div>
     </div>
@@ -1434,7 +1430,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
         <div class="log-row-sub">Worn overnight</div>
       </div>
       <label class="toggle-switch">
-        <input type="checkbox" id="nic-patch-night" onchange="nicState.patchNight=this.checked">
+        <input type="checkbox" id="nic-patch-night" onchange="nicPatchChanged()">
         <span class="toggle-slider toggle-slider-orange"></span>
       </label>
     </div>
@@ -1447,7 +1443,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
           <div class="log-row-sub">Worn during the day</div>
         </div>
         <label class="toggle-switch">
-          <input type="checkbox" id="nic-patch-day" onchange="nicState.patchDay=this.checked">
+          <input type="checkbox" id="nic-patch-day" onchange="nicPatchChanged()">
           <span class="toggle-slider toggle-slider-orange"></span>
         </label>
       </div>
@@ -1456,14 +1452,10 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   </div>
 
   <!-- Zero Day -->
-  <button class="btn btn-outline" onclick="prefillNicZero()" style="margin-bottom:12px;color:var(--green);border-color:rgba(0,230,118,.3)">
-    🚭 Zero Day — pre-fill smoke-free
+  <button class="btn btn-outline" onclick="logNicZero()" style="margin-bottom:12px;color:var(--green);border-color:rgba(0,230,118,.3)">
+    🚭 Zero day — log it as smoke-free
   </button>
-
-  <!-- Save -->
-  <div class="save-btn-wrap">
-    <button class="btn btn-green" onclick="saveNic()">💾 Save Nicotine Log</button>
-  </div>
+  <div style="font-size:11px;color:var(--text3);text-align:center">Saves as you go. A day stays blank until you tap + or log a zero day.</div>
 
   <div style="height:16px"></div>
 </div>
@@ -1582,9 +1574,15 @@ function getWeightTarget()  { return S.get('weight_target') || ''; }
 // ── Rolling session notes (max 4) ─────────────────────────
 function getSessionNotes() { return S.getJSON('session_notes') || []; }
 function pushSessionNote(entry) {
-  const notes = getSessionNotes();
+  // One note per date, so autosaving the same day never stacks copies.
+  const notes = getSessionNotes().filter(n => n.date !== entry.date);
   notes.unshift(entry);
   S.setJSON('session_notes', notes.slice(0, 4));
+}
+function dropSessionNote(date) {
+  const notes = getSessionNotes();
+  const kept = notes.filter(n => n.date !== date);
+  if(kept.length !== notes.length) S.setJSON('session_notes', kept);
 }
 
 // ── Off Work ──────────────────────────────────────────────
@@ -1919,7 +1917,8 @@ function closeSettings() {
   document.body.style.overflow = '';
 }
 
-function saveSettings() {
+function saveSettings(opts) {
+  opts = opts || {};
   const ak  = document.getElementById('s-anthropic').value.trim();
   const sk  = document.getElementById('s-sheets').value.trim();
   const sid = document.getElementById('s-sheetid').value.trim();
@@ -1943,9 +1942,20 @@ function saveSettings() {
   renderStaticUI();
   syncNudgeState();
   updateKeyDots();
-  closeSettings();
-  showToast('Settings saved ✓');
+  if(opts.quiet) {
+    const el = document.getElementById('settings-saved');
+    if(el) el.textContent = '✓ Saved';
+  } else {
+    closeSettings();
+    showToast('Settings saved ✓');
+  }
 }
+// Settings autosave: a field saves when you leave it (or pick a date). The backup URL and
+// token keep their own Connect button because Connect tests the connection.
+document.getElementById('settings-sheet').addEventListener('change', function(e) {
+  const id = e.target && e.target.id;
+  if(id && /^s-/.test(id)) saveSettings({quiet:true});
+});
 
 function clearAllData() {
   if(!confirm('Clear all local data? This cannot be undone.')) return;
@@ -2516,6 +2526,7 @@ let currentPage = 'today';
 let swipeBlocked = false;
 
 function showPage(name, pushState = true) {
+  flushLogSave(); flushLiftSave();
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   const page = document.getElementById('page-'+name);
@@ -2573,11 +2584,22 @@ window.addEventListener('popstate', function() {
 // ══════════════════════════════════════════════════════════
 //  TOAST
 // ══════════════════════════════════════════════════════════
-function showToast(msg) {
+let _toastTimer = null;
+function showToast(msg, undoFn) {
   const t = document.getElementById('toast');
   t.textContent = msg;
+  t.style.pointerEvents = 'none';
+  if(undoFn) {
+    const b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.style.cssText = 'margin-left:14px;background:none;border:none;color:var(--bg);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 2px';
+    b.onclick = () => { t.classList.remove('show'); t.style.pointerEvents = 'none'; undoFn(); };
+    t.appendChild(b);
+    t.style.pointerEvents = 'auto';
+  }
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { t.classList.remove('show'); t.style.pointerEvents = 'none'; }, undoFn ? 6000 : 2500);
 }
 
 // ══════════════════════════════════════════════════════════
@@ -3080,7 +3102,7 @@ function renderLiftLogger(liftKey) {
     const repsInput = d.repTarget ? `
       <input type="number" class="lift-input" id="li_${d.key}_reps"
         value="${repsTarget}" step="1" min="1" max="20" inputmode="numeric"
-        style="margin-top:6px">
+        oninput="liftEdited()" style="margin-top:6px">
       <div class="lift-unit">reps / set</div>` : '';
     const kindLabel = {reset:'layoff reset', rebuild:'building back', hold:'hold', start:'starting estimate'}[t.kind];
 
@@ -3088,7 +3110,7 @@ function renderLiftLogger(liftKey) {
       <div class="lift-cell-name">${d.name}</div>
       <input type="number" class="lift-input" id="li_${d.key}"
         value="${target}" step="2.5" min="0" inputmode="decimal"
-        oninput="updatePlateHelper('${d.key}')">
+        oninput="updatePlateHelper('${d.key}');liftEdited()">
       <div class="lift-unit">${todayVal !== undefined ? 'lbs · logged' : 'lbs · ' + kindLabel}</div>
       <div class="lift-plate" id="li_${d.key}_plate" style="font-size:11px;font-weight:600;color:var(--lift);margin-top:2px">${d.loadLabel || plateLoadLabel(target)}</div>
       ${repsInput}
@@ -3098,14 +3120,14 @@ function renderLiftLogger(liftKey) {
   }).join('');
 
   const progHtml = renderLiftProg(liftKey, logs);
-  const btnLabel = todayL ? '✓ Update Today\'s Weights' : '💾 Log Today\'s Weights';
+  const btnLabel = '💾 Log Today\'s Weights';
 
   return `
     <div class="card" style="margin-top:14px">
       <div class="card-label" style="color:var(--lift)">🏋️ Working Weights</div>
       <div class="lift-grid">${gridHtml}</div>
-      <button class="btn btn-green" style="background:var(--lift);color:#fff" onclick="saveTodayLifts()">${btnLabel}</button>
-      <div id="lift-save-confirm" style="text-align:center;font-size:12px;color:var(--green);font-weight:700;margin-top:8px;display:none">✓ Saved</div>
+      <button id="lift-log-btn" class="btn btn-green" style="background:var(--lift);color:#fff;${todayL ? 'display:none' : ''}" onclick="saveTodayLifts()">${btnLabel}</button>
+      <div id="lift-save-confirm" style="text-align:center;font-size:12px;color:var(--green);font-weight:700;margin-top:8px;${todayL ? '' : 'display:none'}">✓ Logged · changes save as you go</div>
     </div>
     ${progHtml ? `<div class="card"><div class="card-label">📈 Lift Progression</div>${progHtml}</div>` : ''}
   `;
@@ -3148,7 +3170,8 @@ function renderLiftProg(session, logs) {
   return rows;
 }
 
-function saveTodayLifts() {
+function saveTodayLifts(opts) {
+  opts = opts || {};
   if(!activeLiftSession) return;
   const defs = LIFT_DEFS[activeLiftSession];
   const weights = {};
@@ -3167,11 +3190,21 @@ function saveTodayLifts() {
   saveLift(activeLiftSession, todayISO(), weights, Object.keys(reps).length ? reps : undefined, ref);
   renderMinimums();
   syncNudgeState();
-  const btn = document.querySelector('[onclick="saveTodayLifts()"]');
-  if(btn) btn.textContent = '✓ Update Today\'s Weights';
+  const btn = document.getElementById('lift-log-btn');
+  if(btn) btn.style.display = 'none';
   const conf = document.getElementById('lift-save-confirm');
-  if(conf){ conf.style.display='block'; setTimeout(()=>conf.style.display='none',2500); }
-  showToast('Weights saved ✓');
+  if(conf) conf.style.display = 'block';
+  if(!opts.quiet) showToast('Weights saved ✓');
+}
+// The first tap logs the lift (it marks the minimum done). Once it is logged, edits save themselves.
+let liftSaveTimer = null;
+function liftEdited() {
+  if(!activeLiftSession || !loadLift(activeLiftSession, todayISO())) return;
+  clearTimeout(liftSaveTimer);
+  liftSaveTimer = setTimeout(() => { liftSaveTimer = null; saveTodayLifts({quiet:true}); }, 800);
+}
+function flushLiftSave() {
+  if(liftSaveTimer) { clearTimeout(liftSaveTimer); liftSaveTimer = null; saveTodayLifts({quiet:true}); }
 }
 
 // ══════════════════════════════════════════════════════════
@@ -3767,7 +3800,7 @@ const CAF_LABELS = {'before-noon':'before noon','noon-2':'noon–2pm','2-4':'2�
 const CAF_SHORT  = {'before-noon':'<noon','noon-2':'noon-2p','2-4':'2–4p','4-6':'4–6p','after-6':'>6pm'};
 
 let logState = {
-  etoh:0, caffeineCups:0, caffeineTime:'',
+  etoh:null, caffeineCups:0, caffeineTime:'',
   meals:'', protein:'', highAcuity:false, acuityNote:'',
   sessionDone:'', sessionNote:'', weight:null
 };
@@ -3777,16 +3810,18 @@ let logDateOffset = 0; // 0=today, 1=yesterday, etc.
 function logTargetDate() { return offsetISO(-logDateOffset); }
 
 function switchLogDate(offset) {
+  flushLogSave();
   logDateOffset = offset;
-  logState = {etoh:0,caffeineCups:0,caffeineTime:'',meals:'',protein:'',highAcuity:false,acuityNote:'',sessionDone:'',sessionNote:'',weight:null};
+  logState = {etoh:null,caffeineCups:0,caffeineTime:'',meals:'',protein:'',highAcuity:false,acuityNote:'',sessionDone:'',sessionNote:'',weight:null};
   bpState  = {systolic:null,diastolic:null,pulse:null,time_of_day:'morning'};
   // Reset form visuals
-  document.getElementById('etoh-val').textContent = '0';
+  document.getElementById('etoh-val').textContent = '—';
   document.getElementById('caf-val').textContent  = '0';
   document.getElementById('caf-time').value = '';
   document.getElementById('weight-input').value = '';
   document.getElementById('acuity-toggle').checked = false;
   toggleAcuity(false);
+  const sv = document.getElementById('log-saved-chip'); if(sv) sv.style.display = 'none';
   ['meal-clean','meal-mostly','meal-offplan']
     .forEach(id => { const el=document.getElementById(id); if(el) el.className='tog-btn'; });
   ['protein-hit','protein-close','protein-missed']
@@ -3811,10 +3846,15 @@ function adjustLog(field, delta) {
   const ids = {etoh:'etoh-val', caffeineCups:'caf-val'};
   const el = document.getElementById(ids[field]);
   if(el) el.textContent = logState[field];
+  scheduleLogSave(350);
 }
 
 function setMeal(val) {
   logState.meals = logState.meals === val ? '' : val;
+  renderMealButtons();
+  scheduleLogSave(300);
+}
+function renderMealButtons() {
   const map = {
     clean:   {id:'meal-clean',   cls:'act-green'},
     mostly:  {id:'meal-mostly',  cls:'act-yellow'},
@@ -3828,6 +3868,10 @@ function setMeal(val) {
 
 function setProtein(val) {
   logState.protein = logState.protein === val ? '' : val;
+  renderProteinButtons();
+  scheduleLogSave(300);
+}
+function renderProteinButtons() {
   const map = { hit:'act-green', close:'act-yellow', missed:'act-red' };
   ['hit','close','missed'].forEach(k => {
     const b = document.getElementById('protein-' + k);
@@ -3835,8 +3879,9 @@ function setProtein(val) {
   });
 }
 
-function setBPTime(tod) {
+function setBPTime(tod, fromUser) {
   bpState.time_of_day = tod;
+  if(fromUser) scheduleLogSave(300);
   ['morning','afternoon','evening'].forEach(t => {
     const el = document.getElementById('bp-time-' + t);
     if(el) el.className = 'tog-btn' + (t === tod ? ' act-blue' : '');
@@ -3876,10 +3921,11 @@ function unlogStretch() {
   showToast('Stretch unlogged for ' + date);
 }
 
-function toggleAcuity(checked) {
+function toggleAcuity(checked, fromUser) {
   logState.highAcuity = checked;
   const wrap = document.getElementById('acuity-note-wrap');
   if(wrap) wrap.style.display = checked ? 'block' : 'none';
+  if(fromUser) scheduleLogSave(300);
 }
 
 function loadLifestyleLog(dateStr) { return S.getJSON('log_' + dateStr); }
@@ -3892,67 +3938,78 @@ function getRecentLogs(days) {
   return logs;
 }
 
-function clearSessionNote() {
-  // Session note
-  document.getElementById('session-note-input').value = '';
-  logState.sessionNote = '';
-
-  // ETOH
-  logState.etoh = 0;
-  const etohEl = document.getElementById('etoh-val'); if(etohEl) etohEl.textContent = '0';
-
-  // Caffeine
-  logState.caffeineCups = 0; logState.caffeineTime = '';
-  const cafEl = document.getElementById('caf-val'); if(cafEl) cafEl.textContent = '0';
-  const cafT  = document.getElementById('caf-time'); if(cafT) cafT.value = '';
-
-  // Meals
-  logState.meals = '';
-  ['meal-clean','meal-mostly','meal-offplan'].forEach(id => {
-    const b = document.getElementById(id); if(b) b.className = 'tog-btn';
-  });
-
-  // Acuity shift
-  logState.highAcuity = false; logState.acuityNote = '';
-  const acuityToggle = document.getElementById('acuity-toggle');
-  if(acuityToggle) acuityToggle.checked = false;
-  const acuityNote = document.getElementById('acuity-note-input');
-  if(acuityNote) acuityNote.value = '';
-  const acuityWrap = document.getElementById('acuity-note-wrap');
-  if(acuityWrap) acuityWrap.style.display = 'none';
-
-  // Protein
-  logState.protein = '';
-  ['hit','close','missed'].forEach(k => {
-    const b = document.getElementById('protein-' + k); if(b) b.className = 'tog-btn';
-  });
-
-  // BP
-  bpState = { systolic:null, diastolic:null, pulse:null, time_of_day:'morning' };
-  ['bp-sys','bp-dia','bp-pulse'].forEach(id => {
-    const el = document.getElementById(id); if(el) el.value = '';
-  });
+function resetLogForm() {
+  const noteEl = document.getElementById('session-note-input'); if(noteEl) noteEl.value = '';
+  logState = {etoh:null,caffeineCups:0,caffeineTime:'',meals:'',protein:'',highAcuity:false,acuityNote:'',sessionDone:'',sessionNote:'',weight:null};
+  bpState  = {systolic:null,diastolic:null,pulse:null,time_of_day:'morning'};
+  const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  set('etoh-val', '—'); set('caf-val', '0');
+  const cafT = document.getElementById('caf-time'); if(cafT) cafT.value = '';
+  const w = document.getElementById('weight-input'); if(w) w.value = '';
+  const acuityToggle = document.getElementById('acuity-toggle'); if(acuityToggle) acuityToggle.checked = false;
+  const acuityNote = document.getElementById('acuity-note-input'); if(acuityNote) acuityNote.value = '';
+  toggleAcuity(false);
+  renderMealButtons(); renderProteinButtons();
+  ['bp-sys','bp-dia','bp-pulse'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
   setBPTime('morning');
-  const bpFlag = document.getElementById('bp-flag-inline');
-  if(bpFlag) bpFlag.style.display = 'none';
+  const bpFlag = document.getElementById('bp-flag-inline'); if(bpFlag) bpFlag.style.display = 'none';
 }
 
-function saveLog() {
+// Clear day: removes this date's log and BP reading, with an Undo.
+function clearLogDay() {
+  clearTimeout(logSaveTimer); logSaveTimer = null;
+  const date = logTargetDate();
+  const prevLog = S.get('log_' + date), prevBP = S.get('bp_' + date), prevNotes = S.get('session_notes');
+  S.del('log_' + date); S.del('bp_' + date); dropSessionNote(date);
+  resetLogForm();
+  updateLogDateSub(); renderRecentLogs(); renderWeightTrend(); renderBPCard();
+  showToast('Day cleared', () => {
+    if(prevLog !== null) S.set('log_' + date, prevLog);
+    if(prevBP !== null)  S.set('bp_' + date, prevBP);
+    if(prevNotes !== null) S.set('session_notes', prevNotes);
+    if(logTargetDate() === date) { resetLogForm(); populateLogForm(date); }
+    updateLogDateSub(); renderRecentLogs(); renderWeightTrend(); renderBPCard();
+  });
+}
+
+// ── Autosave ──────────────────────────────────────────────
+// Every control on the Log page calls scheduleLogSave; the write is debounced so a run of
+// taps or keystrokes is one save. Leaving the page, switching date or backgrounding the app
+// flushes a pending save first. Nothing here regenerates the coach note.
+let logSaveTimer = null;
+function scheduleLogSave(delay) {
+  clearTimeout(logSaveTimer);
+  logSaveTimer = setTimeout(() => { logSaveTimer = null; saveLog({quiet:true}); }, delay || 400);
+}
+function flushLogSave() {
+  if(logSaveTimer) { clearTimeout(logSaveTimer); logSaveTimer = null; saveLog({quiet:true}); }
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') { flushLogSave(); flushLiftSave(); } });
+window.addEventListener('pagehide', () => { flushLogSave(); flushLiftSave(); });
+
+function saveLog(opts) {
+  opts = opts || {};
+  const date = logTargetDate();
   logState.caffeineTime = document.getElementById('caf-time')?.value || '';
   logState.acuityNote   = document.getElementById('acuity-note-input')?.value || '';
   logState.sessionNote  = document.getElementById('session-note-input')?.value || '';
   const weightEl = document.getElementById('weight-input');
-  if(weightEl && weightEl.value) logState.weight = parseFloat(weightEl.value) || null;
+  logState.weight = (weightEl && weightEl.value) ? (parseFloat(weightEl.value) || null) : null;
 
-  const entry = {...logState, date:logTargetDate(), savedAt:new Date().toISOString()};
-  S.setJSON('log_' + logTargetDate(), entry);
+  // A day with nothing entered is not a log: remove any entry rather than store an empty one.
+  const isEmpty = logState.etoh == null && !logState.caffeineCups && !logState.caffeineTime && !logState.meals &&
+    !logState.protein && !logState.highAcuity && !logState.acuityNote && !logState.sessionNote && !logState.weight;
+  if(isEmpty) S.del('log_' + date);
+  else S.setJSON('log_' + date, {...logState, date, savedAt:new Date().toISOString()});
 
-  // BP — save separately if values entered
+  // BP is its own record. Only a complete, plausible reading is stored, so a half-typed
+  // number never lands. (Clearing the fields does not delete a stored reading; use Clear day.)
   const sys   = parseInt(document.getElementById('bp-sys')?.value)   || null;
   const dia   = parseInt(document.getElementById('bp-dia')?.value)   || null;
-  const pulse = parseInt(document.getElementById('bp-pulse')?.value) || null;
-  if(sys && dia) {
-    saveBPLog(logTargetDate(), { systolic:sys, diastolic:dia, pulse, time_of_day:bpState.time_of_day });
+  let   pulse = parseInt(document.getElementById('bp-pulse')?.value) || null;
+  if(pulse !== null && (pulse < 30 || pulse > 220)) pulse = null;
+  if(sys && dia && sys >= 60 && sys <= 250 && dia >= 30 && dia <= 150) {
+    saveBPLog(date, { systolic:sys, diastolic:dia, pulse, time_of_day:bpState.time_of_day });
     const flagEl = document.getElementById('bp-flag-inline');
     if(flagEl) {
       if(sys >= 140 || dia >= 90) {
@@ -3968,17 +4025,19 @@ function saveLog() {
     renderBPCard();
   }
 
-  // Push session note to rolling notes (max 4). Do NOT bust the coaching cache —
-  // notes hold to one morning + one evening pull/day. The next period's note (or a
-  // manual regen) picks this up. Auto-busting here was re-pulling the API mid-day.
+  // Session note goes into the rolling notes, one per date (replaced, not stacked). The coach
+  // note is NOT regenerated: it holds to one morning + one evening pull a day, and the next
+  // pull (or a manual regen) picks this up.
   if(logState.sessionNote) {
-    const slog = S.getJSON('session_log_' + logTargetDate());
-    pushSessionNote({ date:logTargetDate(), note:logState.sessionNote, session:slog?.dayName || '' });
+    const slog = S.getJSON('session_log_' + date);
+    pushSessionNote({ date, note:logState.sessionNote, session:slog?.dayName || '' });
+  } else {
+    dropSessionNote(date);
   }
 
   const chip = document.getElementById('log-saved-chip');
-  if(chip){ chip.style.display='block'; setTimeout(()=>chip.style.display='none',2500); }
-  showToast('Log saved ✓');
+  if(chip && !isEmpty) chip.style.display = 'block';
+  if(!opts.quiet) showToast('Log saved ✓');
   updateLogDateSub();
   renderRecentLogs();
   renderWeightTrend();
@@ -3988,13 +4047,13 @@ function populateLogForm(dateStr) {
   const existing = loadLifestyleLog(dateStr);
   if(!existing) { updateSessionLoggedStatus(); return; }
   logState = {...logState, ...existing};
-  const etohEl = document.getElementById('etoh-val'); if(etohEl) etohEl.textContent = logState.etoh||0;
+  const etohEl = document.getElementById('etoh-val'); if(etohEl) etohEl.textContent = logState.etoh ?? '—';
   const cafEl  = document.getElementById('caf-val');  if(cafEl)  cafEl.textContent  = logState.caffeineCups||0;
   const cafT   = document.getElementById('caf-time'); if(cafT)   cafT.value         = logState.caffeineTime||'';
   const wEl    = document.getElementById('weight-input');
   if(wEl && logState.weight) wEl.value = logState.weight;
-  if(logState.meals)   setMeal(logState.meals);
-  if(logState.protein) setProtein(logState.protein);
+  renderMealButtons();
+  renderProteinButtons();
   updateSessionLoggedStatus();
   const acuityToggle = document.getElementById('acuity-toggle');
   if(acuityToggle) acuityToggle.checked = logState.highAcuity;
@@ -4063,7 +4122,7 @@ function renderRecentLogs() {
     const sIcon = sLog
       ? `<span class="badge badge-green" style="font-size:10px;padding:1px 6px" title="${sLog.dayName}${sLog.shifted?' · shifted':''}">✓</span>`
       : '—';
-    const etoh  = log.etoh > 0 ? `<span class="badge ${log.etoh<=2?'badge-yellow':'badge-red'}" style="font-size:10px;padding:1px 6px">${log.etoh}</span>` : `<span style="font-size:11px;color:var(--text3)">0</span>`;
+    const etoh  = log.etoh > 0 ? `<span class="badge ${log.etoh<=2?'badge-yellow':'badge-red'}" style="font-size:10px;padding:1px 6px">${log.etoh}</span>` : `<span style="font-size:11px;color:var(--text3)">${log.etoh == null ? '—' : '0'}</span>`;
     const caf   = log.caffeineCups > 0 ? `${log.caffeineCups} ${CAF_SHORT[log.caffeineTime]||''}` : '—';
     const meal  = {clean:'✅',mostly:'🟡',offplan:'🔴','':'—'}[log.meals||''];
     const wt    = log.weight ? `${log.weight}` : '—';
@@ -5155,7 +5214,7 @@ function renderInsights(daily) {
     // hrv_night_ms is that night's HRV; hrv_ms is a 7-day weekly average that barely moves
     // after one drink, so it is only the fallback for rows the backfill hasn't filled yet.
     const hrv=n(next.hrv_night_ms)??n(next.hrv_ms), sleep=n(next.sleep_score), bb=n(next.bb_wake)??n(next.bb_high);
-    if(hrv!==null)  (log.etoh>0?etohHRV.y:etohHRV.n).push(hrv);
+    if(hrv!==null && log.etoh != null)  (log.etoh>0?etohHRV.y:etohHRV.n).push(hrv);
     if(sleep!==null && log.caffeineTime) (['2-4','4-6','after-6'].includes(log.caffeineTime)?cafSleep.late:cafSleep.early).push(sleep);
     if(hrv!==null)  (log.highAcuity?acuityHRV.y:acuityHRV.n).push(hrv);
     if(bb!==null && log.meals) (log.meals==='clean'?mealBB.clean:log.meals==='offplan'?mealBB.off:[]).push(bb);
@@ -5542,7 +5601,7 @@ function importData(data) {
 // ══════════════════════════════════════════════════════════
 const NIC_START = '2026-06-05'; // streak counting begins here
 
-let nicState    = { lozenges:0, patchNight:false, patchDay:false };
+let nicState    = { lozenges:null, patchNight:false, patchDay:false }; // lozenges null = day not logged yet
 let nicDateOffset = 0;
 
 function nicTargetDate() { return offsetISO(-nicDateOffset); }
@@ -5690,8 +5749,8 @@ function quickNic(delta) {
   const lozenges = Math.max(0, Math.min(60, cur + delta));
   S.setJSON('nic_' + ds, {
     lozenges,
-    patchNight: ex ? !!ex.patchNight : false,
-    patchDay:   ex ? !!ex.patchDay   : nicPatchOn(ds),
+    patchNight: ex ? !!ex.patchNight : nicPatchPref(ds).patchNight,
+    patchDay:   ex ? !!ex.patchDay   : nicPatchPref(ds).patchDay,
     date: ds, savedAt: new Date().toISOString(),
   });
   _nicSched = null;
@@ -5730,16 +5789,34 @@ function switchNicDate(offset) {
   updateNicDateSub();
 }
 
+// A blank day stays blank until the first + (or a zero day); − on a blank day does nothing.
 function adjustNic(delta) {
+  if(nicState.lozenges === null && delta < 0) return;
   nicState.lozenges = Math.max(0, Math.min(60, (nicState.lozenges||0) + delta));
-  const el = document.getElementById('nic-lozenge-val');
-  if(el) el.textContent = nicState.lozenges;
-  updateNicBadge();
+  writeNic();
+}
+function nicPatchChanged() {
+  nicState.patchNight = document.getElementById('nic-patch-night')?.checked || false;
+  nicState.patchDay   = document.getElementById('nic-patch-day')?.checked   || false;
+  writeNic();
+}
+// Patch choice for a day with no lozenge count yet: kept apart from the log so that
+// ticking a patch never turns a blank day into a logged zero (that would credit the streak).
+function nicPatchPref(ds) {
+  const p = S.getJSON('nicpatch_' + ds);
+  return p ? { patchNight:!!p.patchNight, patchDay:!!p.patchDay } : { patchNight:false, patchDay:nicPatchOn(ds) };
 }
 
 function updateNicBadge() {
   const goal = getNicGoal(nicTargetDate());
-  const loz  = nicState.lozenges||0;
+  const lv = document.getElementById('nic-lozenge-val');
+  if(lv) lv.textContent = nicState.lozenges === null ? '—' : nicState.lozenges;
+  if(nicState.lozenges === null) {
+    const w = document.getElementById('nic-lozenge-badge-wrap');
+    if(w) w.innerHTML = `<span class="badge badge-gray" style="font-size:10px">Not logged yet · cap ${goal}</span>`;
+    return;
+  }
+  const loz  = nicState.lozenges;
   const cls  = getNicBadgeClass(loz, goal);
   const el   = document.getElementById('nic-lozenge-badge-wrap');
   if(!el) return;
@@ -5750,26 +5827,35 @@ function updateNicBadge() {
   el.innerHTML = `<span class="badge ${cls}" style="font-size:10px">${label}</span>`;
 }
 
-function prefillNicZero() {
+function logNicZero() {
+  const ds = nicTargetDate();
+  const prev = S.get('nic_' + ds);
   nicState = { lozenges:0, patchNight:false, patchDay:false };
-  const lv = document.getElementById('nic-lozenge-val'); if(lv) lv.textContent = '0';
   const pn = document.getElementById('nic-patch-night'); if(pn) pn.checked = false;
   const pd = document.getElementById('nic-patch-day');   if(pd) pd.checked = false;
-  updateNicBadge();
-  showToast('Pre-filled zero — tap Save to confirm');
+  writeNic();
+  showToast('Logged a smoke-free day ✓', () => {
+    if(prev === null) S.del('nic_' + ds); else S.set('nic_' + ds, prev);
+    _nicSched = null;
+    populateNicForm(ds); renderNicQuick(); renderNicStreak(); updateNicDateSub(); syncNudgeState();
+  });
 }
 
-function saveNic() {
-  nicState.patchNight = document.getElementById('nic-patch-night')?.checked || false;
-  nicState.patchDay   = document.getElementById('nic-patch-day')?.checked   || false;
-  const entry = { ...nicState, date:nicTargetDate(), savedAt:new Date().toISOString() };
-  S.setJSON('nic_' + nicTargetDate(), entry);
+// Autosave: every tap on the Nicotine page writes straight away.
+function writeNic() {
+  const ds = nicTargetDate();
+  if(nicState.lozenges === null) {
+    S.setJSON('nicpatch_' + ds, { patchNight:nicState.patchNight, patchDay:nicState.patchDay });
+  } else {
+    S.setJSON('nic_' + ds, { ...nicState, date:ds, savedAt:new Date().toISOString() });
+    S.del('nicpatch_' + ds);
+  }
   _nicSched = null;
+  updateNicBadge();
   renderNicQuick();
   syncNudgeState();
   const chip = document.getElementById('nic-saved-chip');
-  if(chip){ chip.style.display='block'; setTimeout(()=>chip.style.display='none', 2500); }
-  showToast('Nicotine log saved ✓');
+  if(chip) chip.style.display = 'block';
   updateNicDateSub();
   renderNicStreak();
 }
@@ -5778,8 +5864,8 @@ function populateNicForm(dateStr) {
   const ex = S.getJSON('nic_' + dateStr);
   nicState = ex
     ? { lozenges:ex.lozenges||0, patchNight:!!ex.patchNight, patchDay:!!ex.patchDay }
-    : { lozenges:0, patchNight:false, patchDay:nicPatchOn(dateStr) };
-  const lv = document.getElementById('nic-lozenge-val'); if(lv) lv.textContent = nicState.lozenges;
+    : { lozenges:null, ...nicPatchPref(dateStr) };
+  const chip = document.getElementById('nic-saved-chip'); if(chip) chip.style.display = 'none';
   const pn = document.getElementById('nic-patch-night'); if(pn) pn.checked = nicState.patchNight;
   const pd = document.getElementById('nic-patch-day');   if(pd) pd.checked = nicState.patchDay;
   updateNicBadge();
@@ -6437,7 +6523,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v30 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v31 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6457,16 +6543,12 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.0 · Block 4 · Newborn block';
-const UPDATE_NOTES   = `Block 4 runs Dec 14 to Feb 23. The job this block is two minimums per cycle: one easy outdoor run and one short lift (three main lifts, 3×5). Today shows both, and everything else is a bonus.
+const UPDATE_VERSION = 'v3.1 · Autosave';
+const UPDATE_NOTES   = `Everything now saves as you tap. The Log and Nicotine pages and Settings no longer have a Save button; a small "Saved" shows when a change lands.
 
-Lift weights restart from the layoff rule: over 14 days off a lift is 90% of the last clean weight, over 28 days is 85%, then +5 per clean session back up.
+A day stays blank until you log it. On the Nicotine page, tap + or "Zero day" to log it; ticking a patch alone no longer counts as a logged day. Alcohol on the Log page shows a dash until you set it.
 
-Nicotine: cap 12 a day through the newborn weeks, then down 2 a week from Jan 15. There is a one-tap lozenge counter on Today.
-
-FMLA leave days are home days. Set the baby's birth date, the exam date and the leave dates in Settings.
-
-New: nudges. A short popup when you open the app, and optional phone notifications (Settings → Nudges).`;
+Clear day (Log) and Zero day (Nicotine) have an Undo. Lift weights still need one tap to log the lift; after that, changes save themselves.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
