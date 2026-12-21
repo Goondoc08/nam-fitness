@@ -1,4 +1,4 @@
-const CACHE = 'nam-v29';
+const CACHE = 'nam-v30';
 const NUDGE_CACHE = 'nam-nudge-state', NUDGE_URL = './__nudge_state.json';
 const ASSETS = ['./','./index.html','./manifest.json'];
 
@@ -15,6 +15,10 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Only our own GET files go through the worker. Cross-origin calls (Sheets, Anthropic, and the NAS
+  // backup server on the tailnet) and any POST/HEAD are left to the browser: proxying them through
+  // the worker can fail Chrome's local-network checks before the request is even sent.
+  if(e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
   );
