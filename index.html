@@ -1319,6 +1319,23 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
           <button id="regen-evening-btn" class="btn" style="flex:1;font-size:13px" onclick="regenCoachingNote('evening')">↻ Evening Note</button>
         </div>
       </div>
+      <div class="form-divider"></div>
+      <div class="form-group">
+        <label class="form-label">NAS Backup</label>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px" id="bk-status">Backup not set up</div>
+        <input class="form-input" type="url" id="bk-url" placeholder="https://nasferatu…ts.net:18443" autocomplete="off" style="margin-bottom:8px">
+        <input class="form-input" type="password" id="bk-token" autocomplete="off" style="margin-bottom:8px">
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button class="btn" style="flex:1;font-size:13px" onclick="backupConnect()">Connect</button>
+          <button class="btn" id="bk-now-btn" style="flex:1;font-size:13px" onclick="backupNow()">Back up now</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="bk-restore-btn" style="flex:1;font-size:13px" onclick="backupRestore()">Restore</button>
+          <button class="btn btn-outline btn-sm" id="bk-off-btn" style="flex:1;font-size:12px" onclick="backupOff()">Turn off</button>
+        </div>
+        <div class="form-hint" id="bk-result" style="margin-top:8px"></div>
+        <div class="form-hint">Needs Tailscale on. The token is typed here and stays on this device; API keys are never backed up.</div>
+      </div>
       <div style="height:12px"></div>
       <button class="btn" onclick="exportData()" style="width:100%;font-size:13px;background:rgba(0,229,255,.12);color:var(--swim);border:1px solid rgba(0,229,255,.25)">📤 Export Data for Analysis</button>
       <div style="font-size:11px;color:var(--text3);margin-top:6px;margin-bottom:12px">Downloads a JSON file with all your logs — upload to Claude for deeper insights</div>
@@ -1873,6 +1890,7 @@ function updateRegenButtons() {
 }
 
 function openSettings() {
+  fillBackupInputs();
   // Pre-fill
   const ak = getAnthropicKey(), sk = getSheetsKey();
   if(ak) document.getElementById('s-anthropic').value = ak;
@@ -5993,8 +6011,417 @@ function dismissExportNudge() {
   S.set('last_export_month', todayISO().slice(0,7));
 }
 
+// ══════════════════════════════════════════════════════════
+//  NAS BACKUP — localStorage variant of the halfedge backup-receiver client
+//  (reference: backup-receiver/client/src/db/backup.ts). Same "halfedge-backup"
+//  file format, retry, status and first-push rules; the "database" here is the
+//  app's nam_* localStorage keys, exposed as one table, `localStorage`, of
+//  { key, value } rows (values stay raw strings).
+//
+//  - Secrets never leave the device: API keys, the backup URL and token are not
+//    backed up. Settings live under "halfedge-backup:nam-fit:*", outside nam_*.
+//  - Debounced push after changes, a daily push, retry on launch / `online`.
+//  - Non-retryable errors (400/401/403/404/413/415) pause auto-push until the
+//    user acts. An unreachable server is normal, never an alarm.
+//  - A device that has never pushed checks the server first and never replaces
+//    an existing backup, and an install with no logs never pushes at all.
+//  - The existing JSON export/import and auto-backup folder stay as fallbacks.
+// ══════════════════════════════════════════════════════════
+const NamBackup = (() => {
+  const APP = 'nam-fit', FORMAT = 'halfedge-backup', FORMAT_VERSION = 1, SCHEMA_VERSION = 1;
+  const TABLE = 'localStorage';
+  const DEFAULT_URL = 'https://nasferatu.tail9e1138.ts.net:18443';
+  const PREFIX = 'halfedge-backup:' + APP, SETTINGS_KEY = PREFIX + ':settings', STATUS_KEY = PREFIX + ':status';
+  const DEBOUNCE_MS = 30000, MAX_WAIT_MS = 300000, DAILY_MS = 86400000, CHECK_MS = 900000, LAUNCH_DELAY_MS = 3000;
+  const RETRY_BASE_MS = 30000, RETRY_MAX_MS = 1800000, TIMEOUT_MS = 60000, MAX_BYTES = 20 * 1024 * 1024;
+  // Never backed up: secrets, plus device-local bookkeeping that is meaningless on another device.
+  const SECRET_KEYS = ['nam_anthropic_key', 'nam_sheets_key'];
+  const SECRET_RE = /(_key|token|secret|password|pair)/i;
+  const DEVICE_KEYS = ['nam_last_auto_backup', 'nam_last_export_month'];
+  const LOG_PREFIXES = ['nam_session_log_', 'nam_log_', 'nam_stretch_log_', 'nam_on_demand_log_', 'nam_nic_', 'nam_bp_', 'nam_lift_'];
+
+  const EMPTY = { lastSuccessAt: null, lastError: null, lastFile: null, dirty: false, lastAttemptAt: null, lastChangeAt: null, seeded: false };
+  let persisted = Object.assign({}, EMPTY, readJson(STATUS_KEY));
+  let changeSeq = 0, pushing = false, chain = null, rerun = false, attempts = 0, restoring = false;
+  let nextRetryAt = null, debounceTimer = null, firstPendingAt = null, retryTimer = null, started = false;
+  const listeners = new Set();
+  const iso = () => new Date().toISOString();
+  const nativeSet = Storage.prototype.setItem, nativeRemove = Storage.prototype.removeItem;
+
+  function readJson(key) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch(e) { return null; } }
+  function writeJson(key, v) { try { nativeSet.call(localStorage, key, JSON.stringify(v)); } catch(e) {} }
+
+  function isBackedKey(k) {
+    return typeof k === 'string' && k.startsWith('nam_') && !SECRET_KEYS.includes(k) && !SECRET_RE.test(k) && !DEVICE_KEYS.includes(k);
+  }
+  function backedKeys() { return Object.keys(localStorage).filter(isBackedKey); }
+  function hasUserData() { return backedKeys().some(k => LOG_PREFIXES.some(p => k.startsWith(p))); }
+
+  class BackupError extends Error {
+    constructor(code, message, httpStatus = null, retryable = false) { super(message); this.code = code; this.httpStatus = httpStatus; this.retryable = retryable; }
+  }
+  function errInfo(err) {
+    if (err instanceof BackupError) return { code: err.code, message: err.message, httpStatus: err.httpStatus, retryable: err.retryable, at: iso() };
+    return { code: 'client_error', message: err && err.message ? err.message : String(err), httpStatus: null, retryable: false, at: iso() };
+  }
+
+  // ---- settings (URL + token, device-only) ----
+  function normaliseBaseUrl(input) {
+    let url; try { url = new URL(String(input).trim()); } catch(e) { throw new BackupError('invalid_url', 'Backup server URL is not a valid URL.'); }
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) throw new BackupError('invalid_url', 'Backup server URL must use https://.');
+    if (url.username || url.password) throw new BackupError('invalid_url', 'Backup server URL must not contain credentials.');
+    if (url.search || url.hash) throw new BackupError('invalid_url', 'Backup server URL must not contain a query or fragment.');
+    return url.origin + url.pathname.replace(/\/+$/, '');
+  }
+  function validateToken(token) {
+    const t = String(token).trim();
+    if (!/^[\x21-\x7e]{16,512}$/.test(t)) throw new BackupError('invalid_token', 'Token must be 16-512 printable characters without spaces.');
+    return t;
+  }
+  function getSettings() {
+    const s = readJson(SETTINGS_KEY);
+    if (!s || typeof s.baseUrl !== 'string' || typeof s.token !== 'string') return null;
+    return { baseUrl: s.baseUrl, token: s.token, enabled: s.enabled !== false };
+  }
+
+  // ---- status ----
+  function persist(patch) { persisted = Object.assign({}, persisted, patch); writeJson(STATUS_KEY, persisted); }
+  function reloadPersisted() { persisted = Object.assign({}, EMPTY, readJson(STATUS_KEY)); }
+  function getStatus() {
+    const s = getSettings();
+    let state;
+    if (!s) state = 'unconfigured';
+    else if (!s.enabled) state = 'disabled';
+    else if (pushing) state = 'pushing';
+    else if (persisted.lastError) state = 'error';
+    else if (persisted.dirty) state = 'pending';
+    else if (persisted.lastSuccessAt) state = 'ok';
+    else state = 'idle';
+    return { state, lastSuccessAt: persisted.lastSuccessAt, lastError: persisted.lastError, lastFile: persisted.lastFile, dirty: persisted.dirty,
+      lastAttemptAt: persisted.lastAttemptAt, nextRetryAt: nextRetryAt === null ? null : new Date(nextRetryAt).toISOString() };
+  }
+  function emit() { const st = getStatus(); listeners.forEach(fn => { try { fn(st); } catch(e) { console.error(e); } }); }
+  function subscribe(fn) { listeners.add(fn); fn(getStatus()); return () => listeners.delete(fn); }
+  function formatLastBackedUp(st, now = Date.now()) {
+    if (st.state === 'unconfigured') return 'Backup not set up';
+    if (st.state === 'disabled') return 'Backup is off';
+    if (st.state === 'pushing') return 'Backing up…';
+    if (st.state === 'error' && st.lastError) return 'Backup problem: ' + st.lastError.message;
+    if (!st.lastSuccessAt) return st.dirty ? 'Never backed up (changes waiting)' : 'Never backed up';
+    const min = Math.floor(Math.max(0, now - Date.parse(st.lastSuccessAt)) / 60000);
+    let ago;
+    if (min < 1) ago = 'just now'; else if (min < 60) ago = min + ' min ago';
+    else if (min < 48 * 60) ago = Math.floor(min / 60) + ' h ago'; else ago = Math.floor(min / 1440) + ' days ago';
+    return 'Last backed up ' + ago;
+  }
+
+  function isActive() { const s = getSettings(); return !!s && s.enabled; }
+  function isBlocked() { return !!persisted.lastError && !persisted.lastError.retryable; }
+  function dailyDue(now = Date.now()) { return !persisted.lastSuccessAt || now - Date.parse(persisted.lastSuccessAt) >= DAILY_MS; }
+  function isOffline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
+
+  // ---- timers ----
+  function clearDebounce() { if (debounceTimer !== null) clearTimeout(debounceTimer); debounceTimer = null; firstPendingAt = null; }
+  function clearRetry() { if (retryTimer !== null) clearTimeout(retryTimer); retryTimer = null; nextRetryAt = null; }
+  function scheduleDebounce() {
+    const now = Date.now();
+    if (firstPendingAt === null) firstPendingAt = now;
+    if (debounceTimer !== null) clearTimeout(debounceTimer);
+    const wait = Math.max(0, Math.min(DEBOUNCE_MS, firstPendingAt + MAX_WAIT_MS - now));
+    debounceTimer = setTimeout(() => { debounceTimer = null; firstPendingAt = null; autoPush('change'); }, wait);
+  }
+  function scheduleRetry() {
+    clearRetry(); attempts += 1;
+    if (isOffline()) return; // the `online` listener takes over
+    const base = Math.min(RETRY_BASE_MS * Math.pow(2, attempts - 1), RETRY_MAX_MS);
+    const delay = Math.round(base * (0.8 + Math.random() * 0.4));
+    nextRetryAt = Date.now() + delay;
+    retryTimer = setTimeout(() => { retryTimer = null; nextRetryAt = null; autoPush('retry'); }, delay);
+  }
+
+  // ---- change detection: localStorage has no same-tab event, so wrap the writers ----
+  function markDirty() {
+    changeSeq += 1;
+    persist({ dirty: true, lastChangeAt: iso() });
+    if (isActive() && !isBlocked() && retryTimer === null && !isOffline()) scheduleDebounce();
+    emit();
+  }
+  Storage.prototype.setItem = function(k, v) {
+    let changed = false;
+    if (this === window.localStorage && !restoring && isBackedKey(String(k))) changed = this.getItem(k) !== String(v);
+    const r = nativeSet.apply(this, arguments);
+    if (changed) markDirty();
+    return r;
+  };
+  Storage.prototype.removeItem = function(k) {
+    const had = this === window.localStorage && !restoring && isBackedKey(String(k)) && this.getItem(k) !== null;
+    const r = nativeRemove.apply(this, arguments);
+    if (had) markDirty();
+    return r;
+  };
+  const nativeClear = Storage.prototype.clear;
+  Storage.prototype.clear = function() {
+    const had = this === window.localStorage && !restoring && backedKeys().length > 0;
+    const r = nativeClear.apply(this, arguments);
+    if (had) markDirty();
+    return r;
+  };
+
+  // ---- HTTP ----
+  async function errorFromResponse(res) {
+    let code = 'http_' + res.status, message = 'Server responded ' + res.status + '.';
+    try { const b = await res.json(); if (typeof b.error === 'string') code = b.error; if (typeof b.message === 'string') message = b.message; } catch(e) {}
+    return new BackupError(code, message, res.status, res.status >= 500 || res.status === 408 || res.status === 429);
+  }
+  async function request(settings, method, path, init, read) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    const headers = { Accept: 'application/json' };
+    if (init.auth) headers.Authorization = 'Bearer ' + settings.token;
+    if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+    try {
+      const res = await fetch(settings.baseUrl + path, {
+        method, headers, body: init.body, cache: 'no-store', mode: 'cors', credentials: 'omit', redirect: 'error',
+        referrerPolicy: 'no-referrer', keepalive: init.keepalive === true, signal: ctrl.signal,
+        targetAddressSpace: 'local' // Chrome Local Network Access hint (*.ts.net is 100.64.0.0/10); ignored elsewhere
+      });
+      return await read(res);
+    } catch(err) {
+      if (err instanceof BackupError) throw err;
+      if (ctrl.signal.aborted) throw new BackupError('timeout', 'Backup server did not respond within ' + Math.round(TIMEOUT_MS / 1000) + ' s.', null, true);
+      if (isOffline()) throw new BackupError('offline', 'Device is offline.', null, true);
+      throw new BackupError('network', 'Could not reach the backup server (offline, server down, Tailscale off, or local-network access blocked by the browser).', null, true);
+    } finally { clearTimeout(timer); }
+  }
+  function requireSettings() { const s = getSettings(); if (!s) throw new BackupError('unconfigured', 'Backup server is not configured.'); return s; }
+
+  // ---- snapshot / restore ----
+  function createSnapshot() {
+    const rows = backedKeys().sort().map(key => ({ key, value: localStorage.getItem(key) }));
+    return { format: FORMAT, formatVersion: FORMAT_VERSION, app: APP, schemaVersion: SCHEMA_VERSION, dbName: 'localStorage', dbVerno: 1,
+      exportedAt: iso(), tables: { [TABLE]: rows } };
+  }
+  function parseBackup(text) {
+    let b; try { b = JSON.parse(text); } catch(e) { throw new BackupError('invalid_backup', 'Backup is not valid JSON.'); }
+    if (!b || typeof b !== 'object' || b.format !== FORMAT) throw new BackupError('invalid_backup', 'Not a halfedge backup file.');
+    if (b.formatVersion !== FORMAT_VERSION) throw new BackupError('unsupported_format', 'Unsupported backup format version ' + b.formatVersion + '.');
+    if (b.app !== APP) throw new BackupError('app_mismatch', 'This backup belongs to "' + b.app + '", not "' + APP + '".');
+    if (typeof b.schemaVersion !== 'number' || !b.tables || !Array.isArray(b.tables[TABLE])) throw new BackupError('invalid_backup', 'Backup is missing its data.');
+    if (b.schemaVersion > SCHEMA_VERSION) throw new BackupError('newer_schema', 'Backup is from a newer app version. Update the app first.');
+    b.tables[TABLE].forEach(r => { if (!r || typeof r.key !== 'string' || typeof r.value !== 'string') throw new BackupError('invalid_backup', 'Backup has a malformed row.'); });
+    return b;
+  }
+  function summarise(b, meta) {
+    const rows = b.tables[TABLE].filter(r => isBackedKey(r.key));
+    const logs = rows.filter(r => LOG_PREFIXES.some(p => r.key.startsWith(p))).length;
+    return { exportedAt: b.exportedAt, savedAt: meta && meta.savedAt || null, file: meta && meta.file || null, records: rows.length, logs, skipped: b.tables[TABLE].length - rows.length };
+  }
+  async function restoreLatest(confirmFn) {
+    const settings = requireSettings();
+    const fetched = await request(settings, 'GET', '/backup/' + APP + '/latest', { auth: true }, async res => {
+      if (res.status === 404) throw new BackupError('no_backup', 'There is no backup on the server yet.', 404);
+      if (!res.ok) throw await errorFromResponse(res);
+      return { text: await res.text(), file: res.headers.get('X-Backup-File'), savedAt: res.headers.get('X-Backup-Saved-At') };
+    });
+    const backup = parseBackup(fetched.text);
+    const summary = summarise(backup, fetched);
+    if (confirmFn && !(await confirmFn(summary))) return { restored: false, summary };
+    restoring = true;
+    try {
+      // Replace: drop this device's backed-up keys, then write the backup's. Secrets and settings stay untouched.
+      backedKeys().forEach(k => nativeRemove.call(localStorage, k));
+      backup.tables[TABLE].filter(r => isBackedKey(r.key)).forEach(r => nativeSet.call(localStorage, r.key, r.value));
+    } finally { restoring = false; }
+    clearDebounce();
+    persist({ dirty: false, seeded: true, lastError: null, lastFile: fetched.file || persisted.lastFile });
+    emit();
+    return { restored: true, summary };
+  }
+
+  // ---- push ----
+  function withLock(fn) {
+    const locks = typeof navigator !== 'undefined' ? navigator.locks : null;
+    return locks && typeof locks.request === 'function' ? locks.request(PREFIX + ':push', fn) : fn();
+  }
+  async function pushOnce(reason, force) {
+    clearDebounce();
+    const settings = getSettings();
+    if (!settings) return { ok: false, skipped: 'unconfigured' };
+    if (!settings.enabled) return { ok: false, skipped: 'disabled' };
+    if (!force && isBlocked()) return { ok: false, skipped: 'blocked' };
+    if (reason !== 'retry') clearRetry();
+    return withLock(async () => {
+      reloadPersisted(); // another tab may have pushed while we waited for the lock
+      if (!force && !persisted.dirty && !dailyDue()) return { ok: true, skipped: 'up_to_date' };
+      const seq = changeSeq;
+      pushing = true;
+      persist({ lastAttemptAt: iso() });
+      emit();
+      try {
+        if (!force && !persisted.seeded && !persisted.lastSuccessAt) {
+          // First automatic push from this device: never overwrite an existing server backup.
+          const existing = await request(settings, 'HEAD', '/backup/' + APP + '/latest', { auth: true }, async res => {
+            if (res.status === 404) return null;
+            if (res.status === 200) return res.headers.get('X-Backup-Saved-At') || 'an earlier date';
+            throw await errorFromResponse(res);
+          });
+          if (existing === null) persist({ seeded: true });
+          else {
+            const info = { code: 'server_has_backup', httpStatus: null, retryable: false, at: iso(),
+              message: 'The server already has a backup (' + existing + '). Restore it, or use "Back up now" to replace it with this device\'s data.' };
+            persist({ lastError: info });
+            clearRetry();
+            return { ok: false, skipped: 'server_has_backup', error: info };
+          }
+        }
+        if (!force && !hasUserData()) { if (changeSeq === seq) persist({ dirty: false }); return { ok: true, skipped: 'empty' }; }
+        const body = JSON.stringify(createSnapshot());
+        const bytes = new TextEncoder().encode(body).byteLength;
+        if (bytes > MAX_BYTES) throw new BackupError('too_large', 'Backup is ' + (bytes / 1048576).toFixed(1) + ' MB; the limit is 20 MB. Use Export Data instead.');
+        const saved = await request(settings, 'POST', '/backup/' + APP, { auth: true, body, keepalive: bytes < 61440 }, async res => {
+          if (res.status !== 201) throw await errorFromResponse(res);
+          return await res.json();
+        });
+        attempts = 0; clearRetry();
+        persist({ lastSuccessAt: saved.savedAt || iso(), lastFile: saved.file || null, lastError: null, seeded: true, dirty: changeSeq !== seq });
+        return { ok: true, file: saved.file, savedAt: saved.savedAt, bytes };
+      } catch(err) {
+        const info = errInfo(err);
+        persist({ lastError: info });
+        if (info.retryable) scheduleRetry(); else clearRetry();
+        return { ok: false, error: info };
+      } finally { pushing = false; emit(); }
+    });
+  }
+  // Single-flight: concurrent callers share the in-flight push; writes that land mid-push trigger one more.
+  function push(reason, force) {
+    if (chain) { rerun = true; return force ? chain.then(() => push(reason, true)) : chain; }
+    const run = async () => {
+      let result = await pushOnce(reason, force);
+      while (rerun && result.ok && persisted.dirty) { rerun = false; result = await pushOnce('change', false); }
+      rerun = false;
+      return result;
+    };
+    chain = run().finally(() => { chain = null; });
+    return chain;
+  }
+  function autoPush(reason) { if (!isActive() || isBlocked()) return; push(reason, false); }
+  function maybePush(reason) {
+    if (!isActive() || isBlocked()) return;
+    if (chain || debounceTimer !== null) return;
+    if (reason !== 'online' && retryTimer !== null) return;
+    if (persisted.dirty || dailyDue() || (persisted.lastError && persisted.lastError.retryable)) autoPush(reason);
+  }
+
+  // ---- public actions ----
+  async function testConnection() {
+    const settings = requireSettings();
+    const t0 = performance.now();
+    const r = { ok: false, reachable: false, authorized: false, hasBackup: false, latestSavedAt: null, latencyMs: 0, error: null };
+    try {
+      await request(settings, 'GET', '/health', { auth: false }, async res => { if (!res.ok) throw await errorFromResponse(res); });
+      r.reachable = true;
+      await request(settings, 'HEAD', '/backup/' + APP + '/latest', { auth: true }, async res => {
+        if (res.status === 200) { r.hasBackup = true; r.latestSavedAt = res.headers.get('X-Backup-Saved-At'); }
+        else if (res.status !== 404) throw await errorFromResponse(res);
+      });
+      r.authorized = true; r.ok = true;
+      if (isBlocked() && persisted.lastError.code === 'unauthorized') { persist({ lastError: null }); emit(); }
+    } catch(err) {
+      r.error = errInfo(err);
+      if (r.error.httpStatus === 401) r.error.message = 'Token rejected by the backup server.';
+    }
+    r.latencyMs = Math.round(performance.now() - t0);
+    return r;
+  }
+  // Call from a tap: the first request is what triggers Chrome's local-network permission prompt.
+  async function connect(url, token) {
+    const baseUrl = normaliseBaseUrl(url), tok = validateToken(token);
+    writeJson(SETTINGS_KEY, { baseUrl, token: tok, enabled: false });
+    attempts = 0; clearRetry(); persist({ lastError: null }); emit();
+    const result = await testConnection();
+    if (result.ok) { writeJson(SETTINGS_KEY, { baseUrl, token: tok, enabled: true }); emit(); maybePush('configure'); }
+    return result;
+  }
+  function disconnect() {
+    try { nativeRemove.call(localStorage, SETTINGS_KEY); } catch(e) {}
+    clearDebounce(); clearRetry(); emit();
+  }
+  function pushNow() { attempts = 0; return push('manual', true); }
+
+  // ---- lifecycle ----
+  function start() {
+    if (started) return; started = true;
+    window.addEventListener('online', () => { attempts = 0; clearRetry(); maybePush('online'); });
+    window.addEventListener('storage', e => {
+      if (e.key === STATUS_KEY || e.key === SETTINGS_KEY) { reloadPersisted(); emit(); }
+      else if (e.key === null || isBackedKey(e.key)) markDirty(); // another tab wrote data
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') maybePush('visible');
+      else if (persisted.dirty && isActive() && !isBlocked() && !chain && retryTimer === null) autoPush('hidden');
+    });
+    setInterval(() => maybePush('daily'), CHECK_MS);
+    setTimeout(() => maybePush('launch'), LAUNCH_DELAY_MS);
+  }
+
+  return { DEFAULT_URL, getSettings, getStatus, subscribe, formatLastBackedUp, testConnection, connect, disconnect, pushNow, restoreLatest, createSnapshot, hasUserData, isBackedKey, start };
+})();
+
+// ── Settings › Backup UI ──────────────────────────────────
+function bkEl(id) { return document.getElementById(id); }
+function bkSay(msg) { const el = bkEl('bk-result'); if(el) el.textContent = msg || ''; }
+function renderBackupStatus() {
+  const el = bkEl('bk-status'); if(!el) return;
+  el.textContent = NamBackup.formatLastBackedUp(NamBackup.getStatus());
+  const on = !!NamBackup.getSettings();
+  bkEl('bk-now-btn').disabled = !on; bkEl('bk-restore-btn').disabled = !on; bkEl('bk-off-btn').style.display = on ? '' : 'none';
+}
+function fillBackupInputs() {
+  const s = NamBackup.getSettings();
+  bkEl('bk-url').value = s ? s.baseUrl : NamBackup.DEFAULT_URL;
+  bkEl('bk-token').value = '';
+  bkEl('bk-token').placeholder = s ? '•••••••• saved on this device' : 'Paste the nam-fit token';
+  bkSay('');
+  renderBackupStatus();
+}
+async function backupConnect() {
+  const url = bkEl('bk-url').value, token = bkEl('bk-token').value || (NamBackup.getSettings() || {}).token || '';
+  bkSay('Connecting…');
+  try {
+    const r = await NamBackup.connect(url, token);
+    if(r.ok) {
+      bkEl('bk-token').value = '';
+      bkSay(r.hasBackup ? 'Connected (' + r.latencyMs + ' ms). The server already has a backup from ' + new Date(r.latestSavedAt).toLocaleString() + '. Auto-backup stays paused on this device until you Restore it or tap Back up now.' : 'Connected (' + r.latencyMs + ' ms). No backup on the server yet; the first one is being sent.');
+    } else bkSay(!r.reachable ? r.error.message : r.error.message);
+  } catch(e) { bkSay(e.message); }
+  fillBackupInputsKeepMsg();
+}
+function fillBackupInputsKeepMsg() { const m = bkEl('bk-result').textContent; fillBackupInputs(); bkSay(m); }
+async function backupNow() {
+  const st = NamBackup.getStatus();
+  if(st.lastError && st.lastError.code === 'server_has_backup' && !confirm('Replace the backup on the server with this device\'s data?\n\nThe server keeps its newest 30 backups, so the older one is not lost immediately.')) return;
+  bkSay('Backing up…');
+  const r = await NamBackup.pushNow();
+  bkSay(r.ok ? (r.skipped ? 'Nothing to send (' + r.skipped + ').' : 'Backed up ✓ (' + Math.round((r.bytes || 0) / 1024) + ' KB)') : r.error.message);
+}
+async function backupRestore() {
+  try {
+    const r = await NamBackup.restoreLatest(s => confirm(
+      'Restore the NAS backup?\n\nBackup saved ' + (s.savedAt ? new Date(s.savedAt).toLocaleString() : 'unknown') + ' · ' + s.records + ' records (' + s.logs + ' log entries).\n\n' +
+      'This REPLACES the logs and settings on this device with the backup. API keys and backup settings are not touched.'));
+    if(r.restored) { showToast('Restored ' + r.summary.records + ' records ✓'); setTimeout(() => location.reload(), 900); }
+    else bkSay('Restore cancelled.');
+  } catch(e) { bkSay(e.message); }
+}
+function backupOff() { if(confirm('Turn off NAS backup and remove the token from this device?')) { NamBackup.disconnect(); fillBackupInputs(); } }
+NamBackup.subscribe(renderBackupStatus);
+setInterval(renderBackupStatus, 30000);
+NamBackup.start();
+
 // Start
-const BUILD = 'v27 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v28 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
