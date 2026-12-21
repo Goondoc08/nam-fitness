@@ -10,3 +10,6 @@ Single-file PWA (`index.html`, vanilla JS), data in localStorage under `nam_*` k
 - Use local dates, never `toISOString()` for a calendar day.
 - Bump the `CACHE` name in `sw.js` on every deploy.
 - Nothing on the NAS changes without Nicholas.
+
+## Backup
+`NamBackup` in `index.html` is the localStorage variant of backup-receiver's `backup.ts` (same `halfedge-backup` format, app name `nam-fit`). URL and token are typed in Settings and live under `halfedge-backup:nam-fit:*`, outside `nam_*`. Restore only in a spare browser profile when testing.
