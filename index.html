@@ -174,7 +174,11 @@ body{
 .min-item.done .min-ring svg{opacity:1}
 .min-name{font-size:13px;font-weight:700}
 .min-sub.warn{color:var(--orange);font-weight:600}
-.strip-btn{font-size:12px;color:var(--text2);background:none;border:1px solid var(--border);border-radius:8px;padding:5px 12px;cursor:pointer}
+.pill-btn{cursor:pointer;padding:6px 12px;gap:6px;-webkit-tap-highlight-color:transparent}
+.pill-btn:active{opacity:.7}
+.pill-btn::after{font-size:12px;font-weight:800;opacity:.85}
+.pill-clear::after{content:'✕'}
+.pill-toggle::after{content:'⇄'}
 .min-sub{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mins-line{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.5}
 .row-card{border-radius:16px;padding:12px 14px}
@@ -961,9 +965,8 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <!-- One chip; the rest of the status line is plain text -->
     <div class="meta-row">
       <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
-      <div class="badge badge-gray" id="shift-badge">—</div>
+      <div class="badge badge-gray" id="shift-badge" onclick="onShiftPill()">—</div>
     </div>
-    <div id="off-work-strip"></div>
 
     <div id="nudge-card" style="display:none"></div>
 
@@ -1797,10 +1800,13 @@ function shiftBadgeFor(ds) {
   return DAYS[ci].badge;
 }
 function toggleWorkedToday() {
-  const ds = todayISO();
+  const ds = todayISO(), prev = S.getJSON('worked_' + ds);
   S.setJSON('worked_' + ds, { worked: !isWorkDay(ds) });
   renderOffWorkStrip();
-  showToast(isWorkDay(ds) ? 'Marked as worked ✓' : 'Marked as home ✓');
+  showToast(isWorkDay(ds) ? 'Marked as worked ✓' : 'Marked as home ✓', () => {
+    if(prev) S.setJSON('worked_' + ds, prev); else S.del('worked_' + ds);
+    renderOffWorkStrip();
+  });
 }
 
 // ── Baby + exam ───────────────────────────────────────────
@@ -1830,31 +1836,37 @@ function shiftLineText() {
   return { txt: shiftBadgeFor(ds) };
 }
 
-// Only the small action that goes with the status line; empty most days.
-function renderOffWorkStrip() {
-  const strip      = document.getElementById('off-work-strip');
-  const shiftBadge = document.getElementById('shift-badge');
-  if(!strip) return;
-  const st = shiftLineText();
-  if(shiftBadge) {
-    shiftBadge.textContent = st.txt;
-    shiftBadge.className   = 'badge badge-gray';
-    shiftBadge.style.cssText = st.warn ? 'color:var(--orange)!important' : '';
-  }
+// The status pill is also the button when there is something to flip:
+// off work (tap to end it) or a one-day-per-tour leave day (tap to swap working/home).
+function shiftPillAction() {
   const ds = todayISO();
-  const btn = (fn, label) => `<button class="strip-btn" onclick="${fn}">${label}</button>`;
-  if(isOffWork()) strip.innerHTML = btn('clearOffWorkAndRender()', 'Back on shift');
-  else if(leavePhase(ds) === 'partial' && cycleIdxFor(ds) <= 1)
-    strip.innerHTML = btn('toggleWorkedToday()', isWorkDay(ds) ? 'I’m home today' : 'I’m working today');
-  else strip.innerHTML = '';
+  if(isOffWork()) return 'clear';
+  if(leavePhase(ds) === 'partial' && cycleIdxFor(ds) <= 1) return 'toggle';
+  return null;
+}
+function renderOffWorkStrip() {
+  const shiftBadge = document.getElementById('shift-badge');
+  if(!shiftBadge) return;
+  const st = shiftLineText(), act = shiftPillAction();
+  shiftBadge.textContent = st.txt;
+  shiftBadge.className   = 'badge badge-gray' + (act ? ' pill-btn pill-' + act : '');
+  shiftBadge.style.cssText = st.warn ? 'color:var(--orange)!important' : '';
+  if(act) { shiftBadge.setAttribute('role','button'); shiftBadge.tabIndex = 0; }
+  else    { shiftBadge.removeAttribute('role'); shiftBadge.removeAttribute('tabindex'); }
+}
+function onShiftPill() {
+  const act = shiftPillAction();
+  if(act === 'clear') clearOffWorkAndRender();
+  else if(act === 'toggle') toggleWorkedToday();
 }
 
 function clearOffWorkAndRender() {
+  const prev = getOffWork();
   clearOffWork();
   renderOffWorkStrip();
   // No coaching-cache bust — notes hold to one morning + one evening pull/day.
   // Use the manual regen in Settings if you want this reflected in today's note now.
-  showToast('Back on shift ✓');
+  showToast('Back on shift ✓', () => { if(prev) { S.setJSON('off_work', prev); renderOffWorkStrip(); } });
 }
 
 // ── BP log ────────────────────────────────────────────────
