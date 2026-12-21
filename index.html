@@ -174,11 +174,13 @@ body{
 .min-item.done .min-ring svg{opacity:1}
 .min-name{font-size:13px;font-weight:700}
 .min-sub.warn{color:var(--orange);font-weight:600}
-.pill-btn{cursor:pointer;padding:6px 12px;gap:6px;-webkit-tap-highlight-color:transparent}
+.meta-row .badge{padding:0 12px;gap:6px;min-height:28px;box-sizing:border-box}
+.pill-btn{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pill-btn:active{opacity:.7}
 .pill-btn::after{font-size:12px;font-weight:800;opacity:.85}
 .pill-clear::after{content:'✕'}
 .pill-toggle::after{content:'⇄'}
+.pill-go::after{content:'›';font-size:15px;line-height:1}
 .min-sub{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mins-line{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.5}
 .row-card{border-radius:16px;padding:12px 14px}
@@ -964,7 +966,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   <div class="today-stack">
     <!-- One chip; the rest of the status line is plain text -->
     <div class="meta-row">
-      <div class="badge badge-gray" id="cycle-badge">Day — of 6</div>
+      <div class="badge badge-gray pill-btn pill-go" id="cycle-badge" role="button" tabindex="0" aria-label="Open Trends" onclick="showPage('trends')">Day — of 6</div>
       <div class="badge badge-gray" id="shift-badge" onclick="onShiftPill()">—</div>
     </div>
 
