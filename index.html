@@ -312,6 +312,54 @@ body{
 .mt6{margin-top:6px}.mt8{margin-top:8px}.mt10{margin-top:10px}
 .mb5{margin-bottom:5px}.mb6{margin-bottom:6px}.mb10{margin-bottom:10px}.mb16{margin-bottom:16px}
 
+
+/* ── Log page (v3.5) ─────────────────────────────────────── */
+.day-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.day-pick{border-radius:12px;padding:8px 10px;border:1px solid var(--border);background:var(--card);color:var(--text);text-align:left;font:inherit;cursor:pointer;min-width:0}
+.day-pick b{display:block;font-size:13px;font-weight:700}
+.day-pick span{display:block;font-size:11px;font-weight:600;color:var(--text2);white-space:nowrap}
+.day-pick i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:6px;vertical-align:middle;background:var(--green)}
+.day-pick.on{border-color:var(--accent);background:var(--accent-tint);color:var(--accent)}
+.day-pick.on span{color:var(--accent)}
+.day-pick.on i{background:var(--accent)}
+.lg-status{margin-bottom:12px}
+.lg-card{padding:14px}
+.lg-row{display:flex;align-items:center;gap:12px}
+.lg-title{font-size:15px;font-weight:800}
+.lg-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.lg-sep{height:1px;background:var(--border);margin:12px 0}
+.lg-in{background:var(--card2);border:1px solid var(--border);border-radius:12px;height:44px;color:var(--text);font:inherit;font-size:20px;font-weight:800;text-align:center;width:100%;min-width:0}
+.lg-in:focus{outline:none;border-color:var(--accent)}
+.lg-in::placeholder{color:var(--text3);font-weight:600}
+.lg-in::-webkit-outer-spin-button,.lg-in::-webkit-inner-spin-button{-webkit-appearance:none}
+.lg-weight{display:flex;align-items:baseline;gap:6px}
+.lg-weight .lg-in{width:96px;font-size:22px}
+.lg-bp{display:flex;align-items:center;gap:8px;margin-top:8px}
+.lg-bp .slash{font-size:20px;color:var(--text3)}
+.lg-bp .unit{position:relative;flex:1;min-width:0}
+.lg-bp .unit em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10px;font-weight:600;color:var(--text3);pointer-events:none}
+.lg-step{display:flex;align-items:center;height:48px;border-radius:14px;background:var(--card2);border:1px solid var(--border);flex-shrink:0}
+.lg-step button{width:44px;height:46px;border:none;background:none;color:var(--text);font-size:22px;font-weight:600;cursor:pointer}
+.lg-step button.plus{color:var(--accent);font-size:24px;font-weight:700}
+.lg-step .val{min-width:34px;text-align:center;font-size:24px;font-weight:800}
+.chip-none{height:34px;padding:0 12px;border-radius:17px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2)}
+.chip-none.on{border-color:var(--green);background:var(--green-tint);color:var(--green)}
+.seg-row{display:flex;gap:8px;margin-top:8px}
+.seg-btn{flex:1;height:44px;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text)}
+.seg-btn.on-good{border-color:var(--green);color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.seg-btn.on-warn{border-color:var(--orange);color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.seg-btn.on-alert{border-color:var(--alert);color:var(--alert);box-shadow:inset 0 0 0 1px var(--alert)}
+.when{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 9px 3px 7px;border-radius:11px;border:1px solid var(--border);background:var(--card2);color:var(--text2);font:inherit;font-size:11px;font-weight:600;cursor:pointer;animation:whenIn .35s ease}
+.when svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes whenIn{from{opacity:0;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
+.when-input{position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.lg-menu{position:absolute;right:0;top:44px;z-index:30;background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:6px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.lg-menu button{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;padding:10px 12px;border-radius:8px;cursor:pointer}
+.lg-menu button:active{background:var(--card2)}
+.saved-chip{height:26px;padding:0 10px;border-radius:13px;background:var(--green-tint);color:var(--green);font-size:12px;font-weight:700;display:inline-flex;align-items:center}
+.lg-note{width:100%;margin-top:8px}
+.bp-word{font-size:12px;font-weight:700}
+
 /* ── Bottom nav ──────────────────────────────────────────── */
 .bottom-nav{
   position:fixed;bottom:0;left:0;right:0;
@@ -1111,162 +1159,126 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <div class="page-title">Log</div>
       <div class="page-sub" id="log-date-sub">—</div>
     </div>
-    <div id="log-saved-chip" style="display:none">
-      <span class="badge badge-green" id="log-saved-text">✓ Saved</span>
+    <div class="top-actions">
+      <span class="saved-chip" id="log-saved-chip" style="display:none">✓ Saved</span>
+      <div style="position:relative">
+        <button class="gear-btn" onclick="toggleLogMenu(event)" aria-label="More">
+          <svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <div class="lg-menu" id="log-menu" style="display:none">
+          <button onclick="closeLogMenu();clearLogDay()">Clear this day</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Date selector -->
-  <div style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none">
-    <button class="tog-btn active act-blue" id="log-date-today" onclick="switchLogDate(0)">Today</button>
-    <button class="tog-btn" id="log-date-1" onclick="switchLogDate(1)">Yesterday</button>
-    <button class="tog-btn" id="log-date-2" onclick="switchLogDate(2)">2 days ago</button>
-    <button class="tog-btn" id="log-date-3" onclick="switchLogDate(3)">3 days ago</button>
+  <!-- Day strip: a dot marks days that have an entry -->
+  <div class="day-strip" id="log-day-strip">
+    <button class="day-pick on" id="log-date-today" onclick="switchLogDate(0)"></button>
+    <button class="day-pick" id="log-date-1" onclick="switchLogDate(1)"></button>
+    <button class="day-pick" id="log-date-2" onclick="switchLogDate(2)"></button>
+    <button class="day-pick" id="log-date-3" onclick="switchLogDate(3)"></button>
   </div>
+  <div class="lg-status" id="session-logged-status" style="display:none"></div>
 
-  <!-- Main log card -->
-  <div class="card" id="log-card">
-
-    <!-- Session note -->
-    <div style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:2px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-        <div class="log-row-label">📝 Session Notes</div>
-        <button onclick="clearLogDay()" style="font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;border:1px solid var(--border)">Clear day</button>
-      </div>
-      <div id="session-logged-status" style="font-size:12px;color:var(--text3);margin-bottom:8px"></div>
-      <textarea class="note-input" id="session-note-input"
-        placeholder="Anything worth flagging — skipped because, forgot to log, modified on the fly…"
-        oninput="logState.sessionNote=this.value;scheduleLogSave(800)" rows="2"></textarea>
-    </div>
-
-    <!-- Body weight -->
-    <div class="log-row">
-      <div>
-        <div class="log-row-label">⚖️ Body Weight</div>
-        <div class="log-row-sub" id="weight-trend-sub">—</div>
-      </div>
-      <div style="display:flex;align-items:baseline;gap:6px">
-        <input type="number" class="weight-input" id="weight-input"
-          placeholder="—" inputmode="decimal" step="0.1"
-          oninput="logState.weight=parseFloat(this.value)||null;scheduleLogSave(800)">
-        <span style="font-size:13px;color:var(--text3);font-weight:600">lbs</span>
-      </div>
-    </div>
-
-    <!-- Alcohol -->
-    <div class="log-row">
-      <div class="log-row-label">🍺 Alcohol</div>
-      <div class="stepper">
-        <button class="stepper-btn" onclick="adjustLog('etoh',-1)">−</button>
-        <div class="stepper-val" id="etoh-val">—</div>
-        <button class="stepper-btn" onclick="adjustLog('etoh',1)">+</button>
-        <span style="font-size:12px;color:var(--text3);margin-left:2px">drinks</span>
-      </div>
-    </div>
-
-    <!-- Caffeine -->
-    <div class="log-row">
-      <div class="log-row-label">☕ Caffeine</div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div class="stepper">
-          <button class="stepper-btn" onclick="adjustLog('caffeineCups',-1)">−</button>
-          <div class="stepper-val" id="caf-val">0</div>
-          <button class="stepper-btn" onclick="adjustLog('caffeineCups',1)">+</button>
-          <span style="font-size:12px;color:var(--text3);margin-left:2px">cups</span>
+  <div class="today-stack">
+    <!-- Morning: things recorded once -->
+    <div class="card lg-card">
+      <div class="mini-label">Morning</div>
+      <div class="lg-row" style="margin-top:10px">
+        <div class="grow">
+          <div class="lg-title">Weight</div>
+          <div class="lg-sub" id="weight-trend-sub">—</div>
+          <button class="when" id="weight-when" onclick="editWhen('weight')" style="display:none"></button>
         </div>
-        <select class="caf-select" id="caf-time" onchange="logState.caffeineTime=this.value;scheduleLogSave(300)">
-          <option value="">Last cup…</option>
-          <option value="before-noon">Before noon</option>
-          <option value="noon-2">Noon – 2pm</option>
-          <option value="2-4">2 – 4pm</option>
-          <option value="4-6">4 – 6pm</option>
-          <option value="after-6">After 6pm</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Meals -->
-    <div class="log-row">
-      <div class="log-row-label">🍽 Meals</div>
-      <div class="tog-group">
-        <button class="tog-btn" id="meal-clean"   onclick="setMeal('clean')"  >Clean</button>
-        <button class="tog-btn" id="meal-mostly"  onclick="setMeal('mostly')" >Mostly</button>
-        <button class="tog-btn" id="meal-offplan" onclick="setMeal('offplan')">Off-plan</button>
-      </div>
-    </div>
-
-    <!-- Protein -->
-    <div class="log-row">
-      <div>
-        <div class="log-row-label">💪 Protein goal hit</div>
-        <div class="log-row-sub">~180–200g</div>
-      </div>
-      <div class="tog-group">
-        <button class="tog-btn" id="protein-hit"    onclick="setProtein('hit')">Hit it</button>
-        <button class="tog-btn" id="protein-close"  onclick="setProtein('close')">Close</button>
-        <button class="tog-btn" id="protein-missed" onclick="setProtein('missed')">Missed</button>
-      </div>
-    </div>
-
-    <!-- High-acuity shift -->
-    <div style="padding:14px 0 0">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div>
-          <div class="log-row-label">🚨 High-Acuity Shift</div>
-          <div class="log-row-sub">Cortisol/adrenal impact on recovery</div>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="acuity-toggle" onchange="toggleAcuity(this.checked,true)">
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-      <div id="acuity-note-wrap" style="display:none">
-        <textarea class="note-input red-focus" id="acuity-note-input"
-          placeholder="Brief note — what happened, outcome, how you're feeling…"
-          oninput="logState.acuityNote=this.value;scheduleLogSave(800)" rows="3"></textarea>
-      </div>
-    </div>
-
-    <!-- Blood Pressure -->
-    <div style="padding:14px 0 0">
-      <div class="log-row-label" style="margin-bottom:10px">🩺 Blood Pressure</div>
-      <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px">
-        <div style="flex:1;text-align:center">
-          <div class="sec-label sec-label-tight mb5">Systolic</div>
-          <input type="number" class="form-input" id="bp-sys" oninput="scheduleLogSave(900)" placeholder="120" inputmode="numeric" min="60" max="250" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
-        </div>
-        <div style="font-size:22px;font-weight:300;color:var(--text3);padding-bottom:10px">/</div>
-        <div style="flex:1;text-align:center">
-          <div class="sec-label sec-label-tight mb5">Diastolic</div>
-          <input type="number" class="form-input" id="bp-dia" oninput="scheduleLogSave(900)" placeholder="80" inputmode="numeric" min="30" max="150" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
-        </div>
-        <div style="flex:1;text-align:center">
-          <div class="sec-label sec-label-tight mb5">Pulse</div>
-          <input type="number" class="form-input" id="bp-pulse" oninput="scheduleLogSave(900)" placeholder="72" inputmode="numeric" min="30" max="220" style="text-align:center;font-size:20px;font-weight:800;padding:8px 4px">
+        <div class="lg-weight">
+          <input type="number" class="lg-in" id="weight-input" placeholder="—" inputmode="decimal" step="0.1" oninput="weightInput(this)">
+          <span class="t-meta">lbs</span>
         </div>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px">
-        <button class="tog-btn act-blue" id="bp-time-morning"   onclick="setBPTime('morning',true)">Morning</button>
-        <button class="tog-btn"          id="bp-time-afternoon" onclick="setBPTime('afternoon',true)">Afternoon</button>
-        <button class="tog-btn"          id="bp-time-evening"   onclick="setBPTime('evening',true)">Evening</button>
+      <div class="lg-sep"></div>
+      <div class="lg-row" style="justify-content:space-between">
+        <div class="lg-title">Blood pressure</div>
+        <div class="bp-word" id="bp-class"></div>
       </div>
-      <div style="font-size:11px;color:var(--text3)">Morning reading before coffee is most clinically useful</div>
+      <div class="lg-bp">
+        <div class="unit"><input type="number" class="lg-in" id="bp-sys" oninput="bpInput(this)" placeholder="120" inputmode="numeric" min="60" max="250" aria-label="Systolic"></div>
+        <span class="slash">/</span>
+        <div class="unit"><input type="number" class="lg-in" id="bp-dia" oninput="bpInput(this)" placeholder="80" inputmode="numeric" min="30" max="150" aria-label="Diastolic"></div>
+        <div class="unit"><input type="number" class="lg-in" id="bp-pulse" oninput="bpInput(this)" placeholder="72" inputmode="numeric" min="30" max="220" aria-label="Pulse"><em>bpm</em></div>
+      </div>
+      <button class="when" id="bp-when" onclick="editWhen('bp')" style="display:none"></button>
       <div id="bp-flag-inline" style="display:none;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4"></div>
     </div>
 
-  </div><!-- end log-card -->
-
-  <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:10px">Saves as you go</div>
-  <div style="height:16px"></div>
-
-  <!-- Recent entries -->
-  <div id="recent-logs-section" style="display:none;margin-bottom:12px">
-    <div class="sec-label mb10">Recent Entries</div>
-    <div class="card" style="overflow-x:auto">
-      <div id="recent-logs-table"></div>
+    <!-- Through the day -->
+    <div class="card lg-card">
+      <div class="mini-label">Through the day</div>
+      <div class="lg-row" style="margin-top:10px">
+        <div class="grow">
+          <div class="lg-title">Caffeine</div>
+          <div class="lg-sub">cups</div>
+          <button class="when" id="caf-when" onclick="editWhen('caf')" style="display:none"></button>
+        </div>
+        <div class="lg-step">
+          <button onclick="adjustLog('caffeineCups',-1)" aria-label="One fewer cup">−</button>
+          <div class="val" id="caf-val">0</div>
+          <button class="plus" onclick="adjustLog('caffeineCups',1)" aria-label="One more cup">+</button>
+        </div>
+      </div>
+      <div class="lg-sep"></div>
+      <div class="lg-row">
+        <div class="grow">
+          <div class="lg-title">Alcohol</div>
+          <div class="lg-sub">drinks</div>
+          <button class="when" id="etoh-when" onclick="editWhen('etoh')" style="display:none"></button>
+        </div>
+        <button class="chip-none" id="etoh-none" onclick="setEtohNone()">None</button>
+        <div class="lg-step">
+          <button onclick="adjustLog('etoh',-1)" aria-label="One fewer drink">−</button>
+          <div class="val" id="etoh-val">—</div>
+          <button class="plus" onclick="adjustLog('etoh',1)" aria-label="One more drink">+</button>
+        </div>
+      </div>
+      <div class="lg-sep"></div>
+      <div class="lg-title">Meals</div>
+      <div class="seg-row">
+        <button class="seg-btn" id="meal-clean"   onclick="setMeal('clean')">Clean</button>
+        <button class="seg-btn" id="meal-mostly"  onclick="setMeal('mostly')">Mostly</button>
+        <button class="seg-btn" id="meal-offplan" onclick="setMeal('offplan')">Off-plan</button>
+      </div>
+      <div class="lg-title" style="margin-top:14px">Protein <span class="t-meta" style="font-weight:600">~180–200 g</span></div>
+      <div class="seg-row">
+        <button class="seg-btn" id="protein-hit"    onclick="setProtein('hit')">Hit it</button>
+        <button class="seg-btn" id="protein-close"  onclick="setProtein('close')">Close</button>
+        <button class="seg-btn" id="protein-missed" onclick="setProtein('missed')">Missed</button>
+      </div>
     </div>
-  </div>
 
+    <!-- High-acuity shift: shift days only -->
+    <div class="card lg-card" id="acuity-row">
+      <div class="lg-row">
+        <div class="grow"><div class="lg-title">High-acuity shift</div><div class="lg-sub">Cortisol and adrenal load on recovery</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="acuity-toggle" onchange="toggleAcuity(this.checked,true)"><span class="toggle-slider"></span></label>
+      </div>
+      <div id="acuity-note-wrap" style="display:none">
+        <textarea class="note-input red-focus lg-note" id="acuity-note-input" placeholder="What happened, outcome, how you're feeling…" oninput="logState.acuityNote=this.value;scheduleLogSave(800)" rows="3"></textarea>
+      </div>
+    </div>
+
+    <!-- Note -->
+    <div class="card lg-card">
+      <div class="lg-title">Note</div>
+      <textarea class="note-input lg-note" id="session-note-input" placeholder="Skipped, forgot to log, changed on the fly…" oninput="logState.sessionNote=this.value;scheduleLogSave(800)" rows="2"></textarea>
+    </div>
+
+    <!-- Last 7 days, folded -->
+    <details class="fold" id="recent-logs-section" style="display:none">
+      <summary><div class="tt"><b>Last 7 days</b><em id="recent-logs-sub"></em></div><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></summary>
+      <div class="fold-body" style="overflow-x:auto"><div id="recent-logs-table"></div></div>
+    </details>
+  </div>
+  <input type="time" class="when-input" id="when-input" onchange="applyWhen(this.value)" tabindex="-1" aria-hidden="true">
 </div>
 
 <!-- ══════════════════════════════════════════════════════════
@@ -3936,54 +3948,179 @@ function getRecommendedOption(dayIdx, bb, options) {
 const CAF_LABELS = {'before-noon':'before noon','noon-2':'noon–2pm','2-4':'2–4pm','4-6':'4–6pm','after-6':'after 6pm'};
 const CAF_SHORT  = {'before-noon':'<noon','noon-2':'noon-2p','2-4':'2–4p','4-6':'4–6p','after-6':'>6pm'};
 
-let logState = {
-  etoh:null, caffeineCups:0, caffeineTime:'',
-  meals:'', protein:'', highAcuity:false, acuityNote:'',
-  sessionDone:'', sessionNote:'', weight:null
-};
-let bpState = { systolic:null, diastolic:null, pulse:null, time_of_day:'morning' };
+function newLogState() {
+  return { etoh:null, caffeineCups:0, caffeineTime:'', caffeineTimes:[], etohTimes:[],
+    meals:'', protein:'', highAcuity:false, acuityNote:'',
+    sessionDone:'', sessionNote:'', weight:null, weightAt:null };
+}
+function newBpState() { return { systolic:null, diastolic:null, pulse:null, time_of_day:null, at:null }; }
+let logState = newLogState();
+let bpState  = newBpState();
 let logDateOffset = 0; // 0=today, 1=yesterday, etc.
+
+// ── Timestamps ────────────────────────────────────────────
+// Caffeine, alcohol, weight and blood pressure remember the clock time they were logged
+// (only when logging today; a past day has no time until you add one). The times are stored
+// on the day's record, so they travel with the export. The old coarse "last cup" bucket the
+// insights use is derived from the last cup's time.
+const nowISO = () => new Date().toISOString();
+function fmtClock(iso) { return new Date(iso).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
+function todFromISO(iso) { const h = new Date(iso).getHours(); return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; }
+function cafBucketFromISO(iso) {
+  const h = new Date(iso).getHours();
+  return h < 12 ? 'before-noon' : h < 14 ? 'noon-2' : h < 16 ? '2-4' : h < 18 ? '4-6' : 'after-6';
+}
+function isoOnDate(dateStr, hhmm) { return new Date(`${dateStr}T${hhmm}:00`).toISOString(); }
+const CLOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function setWhen(id, text) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!text) { el.style.display = 'none'; el.dataset.t = ''; return; }
+  el.style.display = 'inline-flex';
+  if(el.dataset.t !== text) {            // re-trigger the small pop only when the text changes
+    el.dataset.t = text;
+    el.innerHTML = CLOCK_SVG + text;
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  }
+}
+function renderWhens() {
+  const last = a => a && a.length ? a[a.length-1] : null;
+  const cT = last(logState.caffeineTimes), eT = last(logState.etohTimes);
+  setWhen('caf-when',  logState.caffeineCups > 0 ? (cT ? `Last cup ${fmtClock(cT)}` : 'Add time') : '');
+  setWhen('etoh-when', logState.etoh > 0         ? (eT ? `Last drink ${fmtClock(eT)}` : 'Add time') : '');
+  setWhen('weight-when', logState.weight ? (logState.weightAt ? `Weighed ${fmtClock(logState.weightAt)}` : 'Add time') : '');
+  const bpDone = !!(parseInt(document.getElementById('bp-sys')?.value) && parseInt(document.getElementById('bp-dia')?.value));
+  const tod = bpState.at ? todFromISO(bpState.at) : null;
+  setWhen('bp-when', bpDone ? (bpState.at ? `Taken ${fmtClock(bpState.at)} · ${tod}` : 'Add time') : '');
+}
+let whenTarget = null;
+function editWhen(key) {
+  whenTarget = key;
+  const inp = document.getElementById('when-input');
+  const cur = key === 'caf' ? logState.caffeineTimes.slice(-1)[0]
+            : key === 'etoh' ? logState.etohTimes.slice(-1)[0]
+            : key === 'weight' ? logState.weightAt : bpState.at;
+  const d = cur ? new Date(cur) : (logDateOffset === 0 ? new Date() : null);
+  inp.value = d ? `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '';
+  try { inp.showPicker ? inp.showPicker() : inp.click(); } catch(e) { inp.click(); }
+}
+function applyWhen(hhmm) {
+  if(!hhmm || !whenTarget) return;
+  const iso = isoOnDate(logTargetDate(), hhmm);
+  if(whenTarget === 'caf' || whenTarget === 'etoh') {
+    const k = whenTarget === 'caf' ? 'caffeineTimes' : 'etohTimes';
+    const arr = logState[k].slice();
+    if(arr.length) arr[arr.length-1] = iso; else arr.push(iso);
+    logState[k] = arr.sort();
+  } else if(whenTarget === 'weight') logState.weightAt = iso;
+  else if(whenTarget === 'bp') { bpState.at = iso; bpState.time_of_day = todFromISO(iso); }
+  whenTarget = null;
+  renderWhens();
+  scheduleLogSave(300);
+}
 
 function logTargetDate() { return offsetISO(-logDateOffset); }
 
 function switchLogDate(offset) {
   flushLogSave();
   logDateOffset = offset;
-  logState = {etoh:null,caffeineCups:0,caffeineTime:'',meals:'',protein:'',highAcuity:false,acuityNote:'',sessionDone:'',sessionNote:'',weight:null};
-  bpState  = {systolic:null,diastolic:null,pulse:null,time_of_day:'morning'};
-  // Reset form visuals
-  document.getElementById('etoh-val').textContent = '—';
-  document.getElementById('caf-val').textContent  = '0';
-  document.getElementById('caf-time').value = '';
-  document.getElementById('weight-input').value = '';
-  document.getElementById('acuity-toggle').checked = false;
-  toggleAcuity(false);
+  resetLogForm();
   const sv = document.getElementById('log-saved-chip'); if(sv) sv.style.display = 'none';
-  ['meal-clean','meal-mostly','meal-offplan']
-    .forEach(id => { const el=document.getElementById(id); if(el) el.className='tog-btn'; });
-  ['protein-hit','protein-close','protein-missed']
-    .forEach(id => { const el=document.getElementById(id); if(el) el.className='tog-btn'; });
-  ['bp-sys','bp-dia','bp-pulse']
-    .forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
-  setBPTime('morning');
-  const bpFlag = document.getElementById('bp-flag-inline'); if(bpFlag) bpFlag.style.display='none';
-  // Highlight active date pill
-  [0,1,2,3].forEach(i => {
-    const el = document.getElementById(i===0?'log-date-today':`log-date-${i}`);
-    if(el) el.className = 'tog-btn' + (i===offset?' active act-blue':'');
-  });
   populateLogForm(logTargetDate());
   updateLogDateSub();
+  renderLogDayStrip();
   renderWeightTrend();
+}
+
+function renderLogDayStrip() {
+  [0,1,2,3].forEach(i => {
+    const el = document.getElementById(i === 0 ? 'log-date-today' : `log-date-${i}`);
+    if(!el) return;
+    const ds = offsetISO(-i);
+    const d  = new Date(ds + 'T12:00:00');
+    const name = i === 0 ? 'Today' : i === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', {weekday:'short'});
+    const has  = !!(loadLifestyleLog(ds) || getBPLog(ds));
+    el.className = 'day-pick' + (i === logDateOffset ? ' on' : '');
+    el.innerHTML = `<b>${name}</b><span>${d.toLocaleDateString('en-US', {month:'short', day:'numeric'})}${has ? '<i></i>' : ''}</span>`;
+  });
 }
 
 function adjustLog(field, delta) {
   const max = {etoh:12, caffeineCups:12};
-  logState[field] = Math.max(0, Math.min(max[field]||12, (logState[field]||0) + delta));
+  const before = logState[field];
+  if(field === 'etoh' && before == null && delta < 0) return;       // a blank day stays blank
+  const after = Math.max(0, Math.min(max[field] || 12, (before || 0) + delta));
+  logState[field] = after;
+  const tk = field === 'etoh' ? 'etohTimes' : 'caffeineTimes';
+  if(after > (before || 0) && logDateOffset === 0) logState[tk] = [...logState[tk], nowISO()];
+  if(after < (before || 0)) logState[tk] = logState[tk].slice(0, after);
   const ids = {etoh:'etoh-val', caffeineCups:'caf-val'};
   const el = document.getElementById(ids[field]);
   if(el) el.textContent = logState[field];
+  renderEtohNone();
+  renderWhens();
   scheduleLogSave(350);
+}
+
+function setEtohNone() {
+  logState.etoh = logState.etoh === 0 ? null : 0;
+  logState.etohTimes = [];
+  const el = document.getElementById('etoh-val'); if(el) el.textContent = logState.etoh ?? '—';
+  renderEtohNone(); renderWhens();
+  scheduleLogSave(300);
+}
+function renderEtohNone() {
+  const b = document.getElementById('etoh-none');
+  if(b) b.className = 'chip-none' + (logState.etoh === 0 ? ' on' : '');
+}
+
+function weightInput(el) {
+  logState.weight = parseFloat(el.value) || null;
+  if(!logState.weight) logState.weightAt = null;
+  else if(!logState.weightAt && logDateOffset === 0) logState.weightAt = nowISO();
+  renderWhens();
+  scheduleLogSave(800);
+}
+
+function bpInput(el) {
+  const v = el.value;
+  if(el.id === 'bp-sys' && v.length >= 3) document.getElementById('bp-dia')?.focus();
+  else if(el.id === 'bp-dia' && (v.length >= 3 || (v.length === 2 && +v >= 40))) document.getElementById('bp-pulse')?.focus();
+  const sys = parseInt(document.getElementById('bp-sys')?.value), dia = parseInt(document.getElementById('bp-dia')?.value);
+  if(sys && dia && !bpState.at && logDateOffset === 0) { bpState.at = nowISO(); bpState.time_of_day = todFromISO(bpState.at); }
+  renderBpWord(); renderWhens();
+  scheduleLogSave(900);
+}
+function bpClass(s, d) {
+  if(s >= 180 || d >= 120) return { label:'Crisis',      color:'var(--alert)' };
+  if(s >= 140 || d >= 90)  return { label:'Stage 2',     color:'var(--alert)' };
+  if(s >= 130 || d >= 80)  return { label:'Stage 1',     color:'var(--orange)' };
+  if(s >= 120)             return { label:'Elevated',    color:'var(--orange)' };
+  return { label:'Normal', color:'var(--green)' };
+}
+function renderBpWord() {
+  const el = document.getElementById('bp-class');
+  if(!el) return;
+  const sys = parseInt(document.getElementById('bp-sys')?.value), dia = parseInt(document.getElementById('bp-dia')?.value);
+  if(sys >= 60 && sys <= 250 && dia >= 30 && dia <= 150) { const c = bpClass(sys, dia); el.textContent = c.label; el.style.color = c.color; }
+  else el.textContent = '';
+}
+
+function toggleLogMenu(e) {
+  e.stopPropagation();
+  const m = document.getElementById('log-menu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+function closeLogMenu() { const m = document.getElementById('log-menu'); if(m) m.style.display = 'none'; }
+document.addEventListener('click', closeLogMenu);
+
+// High-acuity shift only matters on shift days; hide it on leave unless something is already logged
+function updateAcuityVisibility() {
+  const row = document.getElementById('acuity-row');
+  if(!row) return;
+  const ds = logTargetDate(), ow = getOffWork();
+  const onLeave = shiftBadgeFor(ds) === 'On Leave' || !!(ow && ds <= ow.until);
+  row.style.display = (onLeave && !logState.highAcuity && !logState.acuityNote) ? 'none' : '';
 }
 
 function setMeal(val) {
@@ -3993,13 +4130,13 @@ function setMeal(val) {
 }
 function renderMealButtons() {
   const map = {
-    clean:   {id:'meal-clean',   cls:'act-green'},
-    mostly:  {id:'meal-mostly',  cls:'act-yellow'},
-    offplan: {id:'meal-offplan', cls:'act-red'},
+    clean:   {id:'meal-clean',   cls:'on-good'},
+    mostly:  {id:'meal-mostly',  cls:'on-warn'},
+    offplan: {id:'meal-offplan', cls:'on-alert'},
   };
   Object.entries(map).forEach(([k,{id,cls}]) => {
     const b = document.getElementById(id);
-    if(b) b.className = 'tog-btn' + (logState.meals === k ? ' '+cls : '');
+    if(b) b.className = 'seg-btn' + (logState.meals === k ? ' '+cls : '');
   });
 }
 
@@ -4009,19 +4146,10 @@ function setProtein(val) {
   scheduleLogSave(300);
 }
 function renderProteinButtons() {
-  const map = { hit:'act-green', close:'act-yellow', missed:'act-red' };
+  const map = { hit:'on-good', close:'on-warn', missed:'on-alert' };
   ['hit','close','missed'].forEach(k => {
     const b = document.getElementById('protein-' + k);
-    if(b) b.className = 'tog-btn' + (logState.protein === k ? ' ' + map[k] : '');
-  });
-}
-
-function setBPTime(tod, fromUser) {
-  bpState.time_of_day = tod;
-  if(fromUser) scheduleLogSave(300);
-  ['morning','afternoon','evening'].forEach(t => {
-    const el = document.getElementById('bp-time-' + t);
-    if(el) el.className = 'tog-btn' + (t === tod ? ' act-blue' : '');
+    if(b) b.className = 'seg-btn' + (logState.protein === k ? ' ' + map[k] : '');
   });
 }
 
@@ -4039,8 +4167,10 @@ function updateSessionLoggedStatus() {
     if(stretch) unlogParts.push(`<button onclick="unlogStretch()" style="background:none;border:1px solid var(--border2);color:var(--text3);border-radius:6px;padding:2px 8px;font-size:10px;cursor:pointer">✕ Unlog stretch</button>`);
     el.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${chips.join('')}${unlogParts.join('')}</div>`;
   } else {
-    el.innerHTML = `<span style="color:var(--text3)">No session logged for this date yet</span>`;
+    el.innerHTML = ''; el.style.display = 'none';
+    return;
   }
+  el.style.display = 'block';
 }
 
 function unlogSession() {
@@ -4077,19 +4207,18 @@ function getRecentLogs(days) {
 
 function resetLogForm() {
   const noteEl = document.getElementById('session-note-input'); if(noteEl) noteEl.value = '';
-  logState = {etoh:null,caffeineCups:0,caffeineTime:'',meals:'',protein:'',highAcuity:false,acuityNote:'',sessionDone:'',sessionNote:'',weight:null};
-  bpState  = {systolic:null,diastolic:null,pulse:null,time_of_day:'morning'};
+  logState = newLogState();
+  bpState  = newBpState();
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
   set('etoh-val', '—'); set('caf-val', '0');
-  const cafT = document.getElementById('caf-time'); if(cafT) cafT.value = '';
   const w = document.getElementById('weight-input'); if(w) w.value = '';
   const acuityToggle = document.getElementById('acuity-toggle'); if(acuityToggle) acuityToggle.checked = false;
   const acuityNote = document.getElementById('acuity-note-input'); if(acuityNote) acuityNote.value = '';
   toggleAcuity(false);
-  renderMealButtons(); renderProteinButtons();
+  renderMealButtons(); renderProteinButtons(); renderEtohNone();
   ['bp-sys','bp-dia','bp-pulse'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
-  setBPTime('morning');
   const bpFlag = document.getElementById('bp-flag-inline'); if(bpFlag) bpFlag.style.display = 'none';
+  renderBpWord(); renderWhens(); updateAcuityVisibility();
 }
 
 // Clear day: removes this date's log and BP reading, with an Undo.
@@ -4099,13 +4228,13 @@ function clearLogDay() {
   const prevLog = S.get('log_' + date), prevBP = S.get('bp_' + date), prevNotes = S.get('session_notes');
   S.del('log_' + date); S.del('bp_' + date); dropSessionNote(date);
   resetLogForm();
-  updateLogDateSub(); renderRecentLogs(); renderWeightTrend(); renderBPCard();
+  updateLogDateSub(); renderLogDayStrip(); renderRecentLogs(); renderWeightTrend(); renderBPCard();
   showToast('Day cleared', () => {
     if(prevLog !== null) S.set('log_' + date, prevLog);
     if(prevBP !== null)  S.set('bp_' + date, prevBP);
     if(prevNotes !== null) S.set('session_notes', prevNotes);
     if(logTargetDate() === date) { resetLogForm(); populateLogForm(date); }
-    updateLogDateSub(); renderRecentLogs(); renderWeightTrend(); renderBPCard();
+    updateLogDateSub(); renderLogDayStrip(); renderRecentLogs(); renderWeightTrend(); renderBPCard();
   });
 }
 
@@ -4127,11 +4256,12 @@ window.addEventListener('pagehide', () => { flushLogSave(); flushLiftSave(); });
 function saveLog(opts) {
   opts = opts || {};
   const date = logTargetDate();
-  logState.caffeineTime = document.getElementById('caf-time')?.value || '';
+  if(logState.caffeineTimes.length) logState.caffeineTime = cafBucketFromISO(logState.caffeineTimes[logState.caffeineTimes.length-1]);
   logState.acuityNote   = document.getElementById('acuity-note-input')?.value || '';
   logState.sessionNote  = document.getElementById('session-note-input')?.value || '';
   const weightEl = document.getElementById('weight-input');
   logState.weight = (weightEl && weightEl.value) ? (parseFloat(weightEl.value) || null) : null;
+  if(!logState.weight) logState.weightAt = null;
 
   // A day with nothing entered is not a log: remove any entry rather than store an empty one.
   const isEmpty = logState.etoh == null && !logState.caffeineCups && !logState.caffeineTime && !logState.meals &&
@@ -4146,20 +4276,23 @@ function saveLog(opts) {
   let   pulse = parseInt(document.getElementById('bp-pulse')?.value) || null;
   if(pulse !== null && (pulse < 30 || pulse > 220)) pulse = null;
   if(sys && dia && sys >= 60 && sys <= 250 && dia >= 30 && dia <= 150) {
-    saveBPLog(date, { systolic:sys, diastolic:dia, pulse, time_of_day:bpState.time_of_day });
+    if(!bpState.at && logDateOffset === 0) bpState.at = nowISO();
+    if(bpState.at) bpState.time_of_day = todFromISO(bpState.at);
+    saveBPLog(date, { systolic:sys, diastolic:dia, pulse, time_of_day:bpState.time_of_day || null, at:bpState.at || null });
     const flagEl = document.getElementById('bp-flag-inline');
     if(flagEl) {
       if(sys >= 140 || dia >= 90) {
-        flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--lift-tint);color:var(--lift)';
+        flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--alert-tint);color:var(--alert)';
         flagEl.textContent = '⚠️ Stage 2 — systolic ≥140 or diastolic ≥90. Discuss with your doctor.';
       } else if(sys >= 130 || dia >= 80) {
-        flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--cardio-tint);color:var(--cardio)';
+        flagEl.style.cssText = 'display:block;margin-top:8px;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;line-height:1.4;background:var(--orange-tint);color:var(--orange)';
         flagEl.textContent = '⚠️ Elevated — systolic ≥130 or diastolic ≥80.';
       } else {
         flagEl.style.display = 'none';
       }
     }
     renderBPCard();
+    renderBpWord(); renderWhens();
   }
 
   // Session note goes into the rolling notes, one per date (replaced, not stacked). The coach
@@ -4176,38 +4309,42 @@ function saveLog(opts) {
   if(chip && !isEmpty) chip.style.display = 'block';
   if(!opts.quiet) showToast('Log saved ✓');
   updateLogDateSub();
+  renderLogDayStrip();
   renderRecentLogs();
   renderWeightTrend();
+  renderWhens();
 }
 
 function populateLogForm(dateStr) {
   const existing = loadLifestyleLog(dateStr);
-  if(!existing) { updateSessionLoggedStatus(); return; }
-  logState = {...logState, ...existing};
-  const etohEl = document.getElementById('etoh-val'); if(etohEl) etohEl.textContent = logState.etoh ?? '—';
-  const cafEl  = document.getElementById('caf-val');  if(cafEl)  cafEl.textContent  = logState.caffeineCups||0;
-  const cafT   = document.getElementById('caf-time'); if(cafT)   cafT.value         = logState.caffeineTime||'';
-  const wEl    = document.getElementById('weight-input');
-  if(wEl && logState.weight) wEl.value = logState.weight;
-  renderMealButtons();
-  renderProteinButtons();
+  if(existing) {
+    logState = {...newLogState(), ...existing};
+    if(!Array.isArray(logState.caffeineTimes)) logState.caffeineTimes = [];
+    if(!Array.isArray(logState.etohTimes)) logState.etohTimes = [];
+    const etohEl = document.getElementById('etoh-val'); if(etohEl) etohEl.textContent = logState.etoh ?? '—';
+    const cafEl  = document.getElementById('caf-val');  if(cafEl)  cafEl.textContent  = logState.caffeineCups||0;
+    const wEl    = document.getElementById('weight-input');
+    if(wEl && logState.weight) wEl.value = logState.weight;
+    renderMealButtons();
+    renderProteinButtons();
+    const acuityToggle = document.getElementById('acuity-toggle');
+    if(acuityToggle) acuityToggle.checked = logState.highAcuity;
+    toggleAcuity(logState.highAcuity);
+    const acuityNote = document.getElementById('acuity-note-input');
+    if(acuityNote) acuityNote.value = logState.acuityNote||'';
+    const sessionNote = document.getElementById('session-note-input');
+    if(sessionNote) sessionNote.value = logState.sessionNote||'';
+  }
   updateSessionLoggedStatus();
-  const acuityToggle = document.getElementById('acuity-toggle');
-  if(acuityToggle) acuityToggle.checked = logState.highAcuity;
-  toggleAcuity(logState.highAcuity);
-  const acuityNote = document.getElementById('acuity-note-input');
-  if(acuityNote) acuityNote.value = logState.acuityNote||'';
-  const sessionNote = document.getElementById('session-note-input');
-  if(sessionNote) sessionNote.value = logState.sessionNote||'';
-  // BP
+  // Blood pressure is its own record, so a day can have a reading and no other log
   const bp = getBPLog(dateStr);
   if(bp) {
     const sEl = document.getElementById('bp-sys');   if(sEl)  sEl.value  = bp.systolic  || '';
     const dEl = document.getElementById('bp-dia');   if(dEl)  dEl.value  = bp.diastolic || '';
     const pEl = document.getElementById('bp-pulse'); if(pEl)  pEl.value  = bp.pulse     || '';
-    setBPTime(bp.time_of_day || 'morning');
-    bpState = { systolic:bp.systolic, diastolic:bp.diastolic, pulse:bp.pulse, time_of_day:bp.time_of_day||'morning' };
+    bpState = { systolic:bp.systolic, diastolic:bp.diastolic, pulse:bp.pulse, time_of_day:bp.time_of_day||null, at:bp.at||null };
   }
+  renderEtohNone(); renderBpWord(); renderWhens(); updateAcuityVisibility();
 }
 
 function updateLogDateSub() {
@@ -4243,7 +4380,7 @@ function renderWeightTrend() {
   if(diff !== null) txt += diff < 0 ? `  ${diff} lbs` : diff > 0 ? `  +${diff} lbs` : '  stable';
   if(tgt) txt += `  ·  Target: ${tgt} lbs`;
   sub.textContent = txt;
-  sub.style.color = diff !== null && diff < 0 ? 'var(--green)' : 'var(--text3)';
+  sub.style.color = '';
 }
 
 function renderRecentLogs() {
@@ -4252,6 +4389,8 @@ function renderRecentLogs() {
   const tableEl = document.getElementById('recent-logs-table');
   if(!section || !tableEl || !logs.length) { if(section) section.style.display='none'; return; }
   section.style.display = 'block';
+  const rsub = document.getElementById('recent-logs-sub');
+  if(rsub) rsub.textContent = `${logs.length} day${logs.length === 1 ? '' : 's'} logged`;
   const rows = logs.map(log => {
     const d     = new Date(log.date+'T12:00:00');
     const label = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -4260,7 +4399,8 @@ function renderRecentLogs() {
       ? `<span class="badge badge-green" style="font-size:10px;padding:1px 6px" title="${sLog.dayName}${sLog.shifted?' · shifted':''}">✓</span>`
       : '—';
     const etoh  = log.etoh > 0 ? `<span class="badge ${log.etoh<=2?'badge-yellow':'badge-red'}" style="font-size:10px;padding:1px 6px">${log.etoh}</span>` : `<span style="font-size:11px;color:var(--text3)">${log.etoh == null ? '—' : '0'}</span>`;
-    const caf   = log.caffeineCups > 0 ? `${log.caffeineCups} ${CAF_SHORT[log.caffeineTime]||''}` : '—';
+    const lastCup = (log.caffeineTimes || []).slice(-1)[0];
+    const caf   = log.caffeineCups > 0 ? `${log.caffeineCups} ${lastCup ? fmtClock(lastCup).replace(' ','').replace(/M$/,'').toLowerCase() : (CAF_SHORT[log.caffeineTime]||'')}` : '—';
     const meal  = {clean:'✅',mostly:'🟡',offplan:'🔴','':'—'}[log.meals||''];
     const wt    = log.weight ? `${log.weight}` : '—';
     const acu   = log.highAcuity ? `<span class="badge badge-orange" style="font-size:10px;padding:1px 6px">⚠️</span>` : '—';
@@ -4282,6 +4422,7 @@ function renderRecentLogs() {
 
 function initLogTab() {
   logDateOffset = 0;
+  renderLogDayStrip();
   updateLogDateSub();
   updateSessionLoggedStatus();
   populateLogForm(logTargetDate());
@@ -6710,7 +6851,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v34 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v35 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6730,10 +6871,12 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.4 · One look';
-const UPDATE_NOTES   = `Session, Log, Nicotine and Settings now use the same colours as Today and Trends: one coral accent for the main button and the selected pill, muted session colours, and green, orange and red only for status.
+const UPDATE_VERSION = 'v3.5 · Faster Log';
+const UPDATE_NOTES   = `The Log page is rebuilt for speed: a Morning card (weight, blood pressure), a Through the day card (caffeine, alcohol, meals, protein), then the note. The day strip shows a dot on days with an entry.
 
-Under the hood, repeated inline styles moved into shared classes. Nothing about your data or how notes are written changed.`;
+Caffeine, alcohol, weight and blood pressure now stamp the time you logged them, shown as a small time under the entry. Tap it to fix it. The times are saved and included in the export for data dives.
+
+Alcohol has a None button for a one-tap zero day. Blood pressure moves to the next box as you type. The high-acuity toggle only shows on shift days, and Clear day moved into the ⋯ menu.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
