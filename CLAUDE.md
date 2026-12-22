@@ -5,6 +5,9 @@ Follow the halfedge-app-stack skill for stack, sync, backup and deploy decisions
 ## App
 Single-file PWA (`index.html`, vanilla JS), data in localStorage under `nam_*` keys, served from grit.halfedge.dev via GitHub Pages (`main` deploys). Keep localStorage; no rewrite to React/Dexie until a planned one.
 
+## Icons
+Phosphor duotone (MIT, `LICENSE-phosphor.txt`) as one inline SVG sprite at the top of `<body>`; use `phIcon('name')` in JS or `<svg class="ph"><use href="#ph-name"/></svg>` in markup. Add a symbol to the sprite before using a new icon. The lozenge disk is drawn to match.
+
 ## Rules
 - Never back up or export a secret: `nam_anthropic_key`, `nam_sheets_key`, the backup token and URL stay on the device.
 - Use local dates, never `toISOString()` for a calendar day.
