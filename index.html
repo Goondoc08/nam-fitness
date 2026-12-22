@@ -151,6 +151,10 @@ body{
 .tile-row{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px}
 .tile-num{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
 .ico-chip{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent-tint);color:var(--accent)}
+svg.ph{fill:currentColor!important;stroke:none!important}
+.row-ico{width:34px;height:34px;border-radius:10px}
+.row-ico svg{width:20px;height:20px}
+.row-ico.mob{background:var(--mobility-tint);color:var(--mobility)}
 .ico-chip svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile .ico-chip{width:30px;height:30px;border-radius:9px}
 .tile .ico-chip svg{width:17px;height:17px}
@@ -907,6 +911,31 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 </style>
 </head>
 <body>
+<!-- Icons: Phosphor duotone (MIT, see LICENSE-phosphor.txt); the lozenge disk is drawn to match -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="ph-target" viewBox="0 0 256 256"><path d="M176,128a48,48,0,1,1-48-48A48,48,0,0,1,176,128Z" opacity="0.2"/><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></symbol>
+<symbol id="ph-moon-stars" viewBox="0 0 256 256"><path d="M210.69,158.18A88,88,0,1,1,97.82,45.31,96.08,96.08,0,0,0,192,160,96.78,96.78,0,0,0,210.69,158.18Z" opacity="0.2"/><path d="M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z"/></symbol>
+<symbol id="ph-battery-charging" viewBox="0 0 256 256"><path d="M216,80v96a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V80A16,16,0,0,1,32,64H200A16,16,0,0,1,216,80Z" opacity="0.2"/><path d="M200,56H32A24,24,0,0,0,8,80v96a24,24,0,0,0,24,24H200a24,24,0,0,0,24-24V80A24,24,0,0,0,200,56Zm8,120a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H200a8,8,0,0,1,8,8Zm48-80v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM138.81,123.79a8,8,0,0,1,.35,7.79l-16,32a8,8,0,0,1-14.32-7.16L119.06,136H100a8,8,0,0,1-7.16-11.58l16-32a8,8,0,1,1,14.32,7.16L112.94,120H132A8,8,0,0,1,138.81,123.79Z"/></symbol>
+<symbol id="ph-envelope-simple" viewBox="0 0 256 256"><path d="M224,56l-96,88L32,56Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z"/></symbol>
+<symbol id="ph-gear-six" viewBox="0 0 256 256"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></symbol>
+<symbol id="ph-barbell" viewBox="0 0 256 256"><path d="M96,64V192a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H88A8,8,0,0,1,96,64Zm96-8H168a8,8,0,0,0-8,8V192a8,8,0,0,0,8,8h24a8,8,0,0,0,8-8V64A8,8,0,0,0,192,56Z" opacity="0.2"/><path d="M248,120h-8V88a16,16,0,0,0-16-16H208V64a16,16,0,0,0-16-16H168a16,16,0,0,0-16,16v56H104V64A16,16,0,0,0,88,48H64A16,16,0,0,0,48,64v8H32A16,16,0,0,0,16,88v32H8a8,8,0,0,0,0,16h8v32a16,16,0,0,0,16,16H48v8a16,16,0,0,0,16,16H88a16,16,0,0,0,16-16V136h48v56a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16v-8h16a16,16,0,0,0,16-16V136h8a8,8,0,0,0,0-16ZM32,168V88H48v80Zm56,24H64V64H88V192Zm104,0H168V64h24V175.83c0,.06,0,.11,0,.17s0,.12,0,.17V192Zm32-24H208V88h16Z"/></symbol>
+<symbol id="ph-person-simple-run" viewBox="0 0 256 256"><path d="M176,56a24,24,0,1,1-24-24A24,24,0,0,1,176,56Z" opacity="0.2"/><path d="M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.59,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.34,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z"/></symbol>
+<symbol id="ph-person-simple-swim" viewBox="0 0 256 256"><path d="M132.14,108.12l57.45,57.46C147.85,178.63,119.12,134.49,80,136l38.94-38.95A96,96,0,0,1,132.14,108.12ZM176,48a24,24,0,1,0,24,24A24,24,0,0,0,176,48Z" opacity="0.2"/><path d="M176,104a32,32,0,1,0-32-32A32,32,0,0,0,176,104Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,176,56Zm46.16,129.24a8,8,0,0,1-1,11.26c-17.36,14.39-32.86,19.5-47,19.5-18.58,0-34.82-8.82-49.93-17-25.35-13.76-47.24-25.65-79.07.74a8,8,0,1,1-10.22-12.31c40.17-33.29,70.32-16.93,96.93-2.49,25.35,13.77,47.24,25.65,79.07-.74A8,8,0,0,1,222.16,185.24ZM34.89,147.42a8,8,0,1,0,10.22,12.31c31.83-26.38,53.72-14.5,79.07-.74,15.11,8.2,31.35,17,49.93,17,14.14,0,29.64-5.11,47-19.5a8,8,0,1,0-10.22-12.31,75.79,75.79,0,0,1-19.28,12.06l-53.84-53.82A103.34,103.34,0,0,0,64.24,72H40a8,8,0,0,0,0,16H64.24a87.66,87.66,0,0,1,41.88,10.56L76.49,128.17C63.82,129.35,50.07,134.84,34.89,147.42Zm91.57-33.67,46.13,46.12c-14-.43-26.88-7.39-40.77-14.93-10.75-5.84-22.09-12-34.42-15.05l22.26-22.26A87.14,87.14,0,0,1,126.46,113.75Z"/></symbol>
+<symbol id="ph-flower-lotus" viewBox="0 0 256 256"><path d="M128,200c-15.37,0-40.77-.18-70-17.64S19.31,143,16.28,131.82A7.94,7.94,0,0,1,21.74,122a69.59,69.59,0,0,1,30.82-.64h0c-7.63-23.88-4-42.44-1-51.71A8.2,8.2,0,0,1,61,64.18C68.56,65.79,81.28,70,94.6,80.8v0A108.49,108.49,0,0,0,88,119.18C88,178,128,200,128,200Zm106.26-78a69.59,69.59,0,0,0-30.82-.64h0c7.63-23.88,4-42.44,1-51.71A8.2,8.2,0,0,0,195,64.18c-7.52,1.61-20.24,5.8-33.56,16.62v0A108.49,108.49,0,0,1,168,119.18C168,178,128,200,128,200c15.37,0,40.77-.18,70-17.64s38.69-39.34,41.72-50.54A7.94,7.94,0,0,0,234.26,122Z" opacity="0.2"/><path d="M245.83,121.63a15.53,15.53,0,0,0-9.52-7.33,73.51,73.51,0,0,0-22.17-2.22c4-19.85,1-35.55-2.06-44.86a16.15,16.15,0,0,0-18.79-10.88,85.53,85.53,0,0,0-28.55,12.12,94.58,94.58,0,0,0-27.11-33.25,16.05,16.05,0,0,0-19.26,0A94.48,94.48,0,0,0,91.26,68.46,85.53,85.53,0,0,0,62.71,56.34,16.15,16.15,0,0,0,43.92,67.22c-3,9.31-6,25-2.06,44.86a73.51,73.51,0,0,0-22.17,2.22,15.53,15.53,0,0,0-9.52,7.33,16,16,0,0,0-1.6,12.27c3.39,12.57,13.8,36.48,45.33,55.32S113.13,208,128.05,208s42.67,0,74-18.78c31.53-18.84,41.94-42.75,45.33-55.32A16,16,0,0,0,245.83,121.63ZM59.14,72.14a.2.2,0,0,1,.23-.15A70.43,70.43,0,0,1,85.18,83.66,118.65,118.65,0,0,0,80,119.17c0,18.74,3.77,34,9.11,46.28A123.59,123.59,0,0,1,69.57,140C51.55,108.62,55.3,84,59.14,72.14Zm3,103.35C35.47,159.57,26.82,140.05,24,129.7a59.82,59.82,0,0,1,22.5-1.17,129.08,129.08,0,0,0,9.15,19.41,142.28,142.28,0,0,0,34,39.56A114.92,114.92,0,0,1,62.1,175.49ZM128,190.4c-9.33-6.94-32-28.23-32-71.23C96,76.7,118.38,55.24,128,48c9.62,7.26,32,28.72,32,71.19C160,162.17,137.33,183.46,128,190.4ZM170.82,83.66A70.43,70.43,0,0,1,196.63,72a.2.2,0,0,1,.23.15C200.7,84,204.45,108.62,186.43,140a123.32,123.32,0,0,1-19.54,25.48c5.34-12.26,9.11-27.54,9.11-46.28A118.65,118.65,0,0,0,170.82,83.66ZM232,129.72c-2.77,10.25-11.4,29.81-38.09,45.77a114.92,114.92,0,0,1-27.55,12,142.28,142.28,0,0,0,34-39.56,129.08,129.08,0,0,0,9.15-19.41A59.69,59.69,0,0,1,232,129.71Z"/></symbol>
+<symbol id="ph-heartbeat" viewBox="0 0 256 256"><path d="M232,102c0,66-104,122-104,122S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32A54,54,0,0,1,232,102Z" opacity="0.2"/><path d="M72,144H32a8,8,0,0,1,0-16H67.72l13.62-20.44a8,8,0,0,1,13.32,0l25.34,38,9.34-14A8,8,0,0,1,136,128h24a8,8,0,0,1,0,16H140.28l-13.62,20.44a8,8,0,0,1-13.32,0L88,126.42l-9.34,14A8,8,0,0,1,72,144ZM178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,.75,0,1.5,0,2.25a8,8,0,1,0,16-.5c0-.58,0-1.17,0-1.75A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46c0,53.61-77.76,102.15-96,112.8-10.83-6.31-42.63-26-66.68-52.21a8,8,0,1,0-11.8,10.82c31.17,34,72.93,56.68,74.69,57.63a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40Z"/></symbol>
+<symbol id="ph-flame" viewBox="0 0 256 256"><path d="M208,144A80,80,0,0,1,130.06,224,40,40,0,0,0,168,184c0-40-40-64-40-64s-40,24-40,64A40,40,0,0,0,125.94,224,80,80,0,0,1,48,144c0-72,80-120,80-120S208,72,208,144Z" opacity="0.2"/><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Zm77.27,15.93A47.8,47.8,0,0,0,176,184c0-44-42.09-69.79-43.88-70.86a8,8,0,0,0-8.24,0C122.09,114.21,80,140,80,184a47.8,47.8,0,0,0,2.73,15.93A71.88,71.88,0,0,1,56,144c0-34.41,20.4-63.15,37.52-81.19A216.21,216.21,0,0,1,128,33.54a215.77,215.77,0,0,1,34.48,29.27C193.49,95.5,200,125,200,144A71.88,71.88,0,0,1,173.27,199.93Z"/></symbol>
+<symbol id="ph-person-simple-tai-chi" viewBox="0 0 256 256"><path d="M152,48a24,24,0,1,1-24-24A24,24,0,0,1,152,48Z" opacity="0.2"/><path d="M128,80A32,32,0,1,0,96,48,32,32,0,0,0,128,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,128,32Zm96,72a8,8,0,0,1-8,8H136v26.72l51.15,21.93A8,8,0,0,1,192,168v48a8,8,0,0,1-16,0V173.28l-46.45-19.91L53.35,222a8,8,0,1,1-10.7-11.9L120,140.44V112H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,104Z"/></symbol>
+<symbol id="ph-house-simple" viewBox="0 0 256 256"><path d="M216,120v96H40V120a8,8,0,0,1,2.34-5.66l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,216,120Z" opacity="0.2"/><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8H216a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H48V120l80-80,80,80Z"/></symbol>
+<symbol id="ph-list-checks" viewBox="0 0 256 256"><path d="M216,64V192H128V64Z" opacity="0.2"/><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></symbol>
+<symbol id="ph-pencil-simple-line" viewBox="0 0 256 256"><path d="M221.66,90.34,192,120,136,64l29.66-29.66a8,8,0,0,1,11.31,0L221.66,79A8,8,0,0,1,221.66,90.34Z" opacity="0.2"/><path d="M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H216a8,8,0,0,0,0-16H115.32l112-112A16,16,0,0,0,227.32,73.37ZM48,163.31l88-88L180.69,120l-88,88H48Zm144-54.62L147.32,64l24-24L216,84.69Z"/></symbol>
+<symbol id="ph-chart-line-up" viewBox="0 0 256 256"><path d="M224,64V208H32V48H208A16,16,0,0,1,224,64Z" opacity="0.2"/><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z"/></symbol>
+<symbol id="ph-prohibit" viewBox="0 0 256 256"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z"/></symbol>
+<symbol id="ph-calendar-check" viewBox="0 0 256 256"><path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"/></symbol>
+<symbol id="ph-bed" viewBox="0 0 256 256"><path d="M248,112v56H112V80H216A32,32,0,0,1,248,112Z" opacity="0.2"/><path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Zm88,72V88h96a24,24,0,0,1,24,24v48Z"/></symbol>
+<symbol id="ph-trophy" viewBox="0 0 256 256"><path d="M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z" opacity="0.2"/><path d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></symbol>
+<symbol id="ph-scales" viewBox="0 0 256 256"><path d="M56,88l32,80c0,17.67-20,24-32,24s-32-6.33-32-24ZM200,56l-32,80c0,17.67,20,24,32,24s32-6.33,32-24Z" opacity="0.2"/><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></symbol>
+<symbol id="ph-lozenge" viewBox="0 0 256 256"><circle cx="128" cy="128" r="96" opacity="0.2"/><path fill-rule="evenodd" d="M128 24a104 104 0 100 208 104 104 0 000-208zm0 16a88 88 0 110 176 88 88 0 010-176z"/><path d="M68 128a60 60 0 0160-60v16a44 44 0 00-44 44z"/></symbol>
+</defs></svg>
 
 <!-- ══════════════════════════════════════════════════════════
      FIRST RUN SETUP
@@ -953,11 +982,11 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     </div>
     <div class="top-actions">
       <button class="brief-btn" id="brief-btn" onclick="onBriefButton()" aria-label="Brief">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>
+        <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-envelope-simple"/></svg>
         Brief<span class="brief-dot" id="brief-dot"></span>
       </button>
       <button class="gear-btn" onclick="openSettings()" aria-label="Settings">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-gear-six"/></svg>
       </button>
     </div>
   </div>
@@ -987,17 +1016,17 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
     <div class="tiles">
       <div class="tile">
         <div class="tile-label">Readiness</div>
-        <div class="tile-row"><div class="tile-num" id="tr-val">—</div><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg></span></div>
+        <div class="tile-row"><div class="tile-num" id="tr-val">—</div><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-target"/></svg></span></div>
         <div class="tile-note" id="tr-note">—</div>
       </div>
       <div class="tile">
         <div class="tile-label">Sleep</div>
-        <div class="tile-row"><div class="tile-num" id="sleep-val">—</div><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></span></div>
+        <div class="tile-row"><div class="tile-num" id="sleep-val">—</div><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-moon-stars"/></svg></span></div>
         <div class="tile-note" id="sleep-note">—</div>
       </div>
       <div class="tile">
         <div class="tile-label">Body battery</div>
-        <div class="tile-row"><div class="tile-num" id="bb-val">—</div><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span></div>
+        <div class="tile-row"><div class="tile-num" id="bb-val">—</div><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-battery-charging"/></svg></span></div>
         <div class="tile-note" id="bb-sub">—</div>
       </div>
     </div>
@@ -1025,7 +1054,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 
     <!-- Blood pressure strip (shown when there are 3 or more readings) -->
     <div class="card strip-card" id="bp-trend-card" style="display:none">
-      <span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg></span>
+      <span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-heartbeat"/></svg></span>
       <div class="strip-main">
         <div class="mini-label">Blood pressure <span id="bp-latest-time" style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--text3)"></span></div>
         <div class="strip-val"><span class="big" id="bp-latest-reading">—</span><span class="small"><span id="bp-latest-pulse"></span> <span id="bp-class-badge"></span></span></div>
@@ -1036,7 +1065,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 
     <!-- Weekly intensity strip -->
     <div class="card strip-card" id="intensity-card">
-      <span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3.5-7-.5 2-1.5 3-3 3 0-3-1-6-4-8 0 4-4 6-4 12 0 4.2 3 7 7.5 7z"/></svg></span>
+      <span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-flame"/></svg></span>
       <div class="strip-main">
         <div class="mini-label">Weekly intensity</div>
         <div class="strip-val"><span class="big"><span id="intensity-wk-label">—</span><span style="font-size:13px;font-weight:600;color:var(--text2)"> / <span id="intensity-goal-label">150</span> min</span></span><span class="small"><span id="intensity-mod">—</span> mod · <span id="intensity-vig">—</span> vig</span></div>
@@ -1290,7 +1319,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   <!-- Adherence, first -->
   <div class="t-card" id="adherence-card">
     <div class="t-head">
-      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/></svg></span>Block adherence</div>
+      <div class="t-title"><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-calendar-check"/></svg></span>Block adherence</div>
       <div style="text-align:right"><span class="t-big" id="adh-sessions">—</span><span class="t-meta"> sessions</span></div>
     </div>
     <div class="day-grid" id="adherence-dots"></div>
@@ -1304,7 +1333,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   <!-- Recovery, last 7 days -->
   <div class="t-card" id="recovery-card">
     <div class="t-head">
-      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>Recovery</div>
+      <div class="t-title"><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-bed"/></svg></span>Recovery</div>
       <div class="t-meta">Last 7 days</div>
     </div>
     <div id="rec-main"></div>
@@ -1315,7 +1344,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   <!-- Block goals -->
   <div class="t-card" id="block-goals-card">
     <div class="t-head">
-      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z"/></svg></span>Block 4 goals</div>
+      <div class="t-title"><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-trophy"/></svg></span>Block 4 goals</div>
       <div class="t-meta">Newborn block</div>
     </div>
     <div id="block-goals-body"></div>
@@ -1324,7 +1353,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
   <!-- Body weight -->
   <div class="t-card" id="weight-card">
     <div class="t-head">
-      <div class="t-title"><span class="ico-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l3 18H3zM9 8a3 3 0 006 0"/></svg></span>Body weight</div>
+      <div class="t-title"><span class="ico-chip"><svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-scales"/></svg></span>Body weight</div>
       <div class="t-meta" id="wt-target-label"></div>
     </div>
     <div class="wt-top">
@@ -1596,23 +1625,23 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
 ══════════════════════════════════════════════════════════ -->
 <nav class="bottom-nav">
   <button class="nav-btn active" onclick="showPage('today')" id="nav-today">
-    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-house-simple"/></svg>
     Today
   </button>
   <button class="nav-btn" onclick="showPage('session')" id="nav-session">
-    <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 12h11M6.5 17.5h11"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+    <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-list-checks"/></svg>
     Session
   </button>
   <button class="nav-btn" onclick="showPage('log')" id="nav-log">
-    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-pencil-simple-line"/></svg>
     Log
   </button>
   <button class="nav-btn" onclick="showPage('trends')" id="nav-trends">
-    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-chart-line-up"/></svg>
     Trends
   </button>
   <button class="nav-btn" onclick="showPage('nic')" id="nav-nic">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="6.5" y1="17.5" x2="17.5" y2="6.5"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="14" y1="11.5" x2="16.2" y2="13"/></svg>
+    <svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-prohibit"/></svg>
     Nicotine
   </button>
 </nav>
@@ -2510,11 +2539,13 @@ function renderMetrics(data) {
 //  SESSION CHIP (Today tab compact status)
 // ══════════════════════════════════════════════════════════
 const SESS_ICONS = {
-  lift:     'M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11',
-  cardio:   'M22 12h-4l-3 9L9 3l-3 9H2',
-  swim:     'M2 17c2 0 2-1.5 4-1.5S8 17 10 17s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 12c2 0 2-1.5 4-1.5S8 12 10 12s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5',
-  mobility: 'M12 4.5a1.5 1.5 0 100 .01M5 10l7 2 7-2M12 12v4l-3 5M12 16l3 5',
+  lift:     'barbell',
+  cardio:   'person-simple-run',
+  swim:     'person-simple-swim',
+  mobility: 'flower-lotus',
 };
+// Phosphor duotone icon from the sprite at the top of <body>
+const phIcon = (n) => `<svg class="ph" viewBox="0 0 256 256" aria-hidden="true"><use href="#ph-${n}"/></svg>`;
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 function updateSessionChip(idx, bb) {
   const day    = DAYS[idx];
@@ -2531,7 +2562,7 @@ function updateSessionChip(idx, bb) {
     if(!dot) return;
     dot.style.background = DAY_TINT[d.type] || 'var(--card2)';
     dot.style.color = c;
-    dot.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SESS_ICONS[d.type] || SESS_ICONS.lift}"/></svg>`;
+    dot.innerHTML = phIcon(SESS_ICONS[d.type] || SESS_ICONS.lift);
   };
   if(logged) {
     const loggedDay = DAYS[logged.dayIdx];
@@ -2552,9 +2583,10 @@ function updateSessionChip(idx, bb) {
   if(stretchChip) {
     const sd = getStretchLog();
     stretchChip.innerHTML = `<div class="card row-card"><div class="row-main">
+        <span class="ico-chip row-ico mob">${phIcon('person-simple-tai-chi')}</span>
         <div style="flex:1;min-width:0;cursor:pointer" role="button" tabindex="0" aria-label="Open stretch steps" onclick="openStretchSteps()">
           <div class="row-title">Stretch <span class="row-go">›</span></div>
-          <div class="row-sub">${sd ? 'Done today · see the steps' : 'Full body · 15–25 min · see the steps'}</div>
+          <div class="row-sub">${sd ? 'Done today' : 'Full body · 15–25 min'}</div>
         </div>
         <button class="btn-soft${sd ? ' is-done' : ''}" onclick="${sd ? 'clearStretchLog()' : 'logStretchDone()'}">${sd ? 'Done ✓' : 'Mark done'}</button>
       </div></div>`;
@@ -6017,6 +6049,7 @@ function renderNicQuick() {
   const pct = val === null ? 0 : Math.min(100, Math.round(val / cap * 100));
   el.innerHTML = `<div class="card row-card">
     <div class="row-main">
+      <span class="ico-chip row-ico">${phIcon('lozenge')}</span>
       <div style="flex:1;min-width:0" onclick="showPage('nic')">
         <div class="row-title">Lozenges today</div>
         <div class="row-sub" style="color:${color}">${sub}</div>
@@ -6778,7 +6811,7 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v38 · ' + new Date().toISOString().slice(11,16);
+const BUILD = 'v39 · ' + new Date().toISOString().slice(11,16);
 try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
 
 checkFirstRun();
@@ -6798,10 +6831,10 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.8 · Pill and stretch links';
-const UPDATE_NOTES   = `The shift or leave pill on Today now opens the leave section of Settings, where the leave dates and Back at work live. On a one-day-per-tour day, the home or working flip is the first thing in that section.
+const UPDATE_VERSION = 'v3.9 · New icons';
+const UPDATE_NOTES   = `All the icons are now the Phosphor duotone set: a line with a soft tinted second layer, coral on Today and green on session types.
 
-Tap Stretch on Today to open the stretch steps on the Session page.`;
+Nicotine is a no-smoking circle, the lozenge row has a lozenge disk, and Stretch on Today has its icon back.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;
