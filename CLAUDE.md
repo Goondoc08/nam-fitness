@@ -11,7 +11,8 @@ Phosphor duotone (MIT, `LICENSE-phosphor.txt`) as one inline SVG sprite at the t
 ## Rules
 - Never back up or export a secret: `nam_anthropic_key`, `nam_sheets_key`, the backup token and URL stay on the device.
 - Use local dates, never `toISOString()` for a calendar day.
-- Bump the `CACHE` name in `sw.js` on every deploy.
+- Every deploy gets a new version: raise `APP_VERSION` in `index.html` and `CACHE` in `sw.js` to the same number, and rewrite `UPDATE_NOTES`. The last part is a build number that only goes up (3.9.40, 3.9.41, 4.0.42). `node --test` checks they match.
+- Merging to `main` publishes the site. `.github/workflows/release.yml` waits until the site serves that version, then makes the GitHub Release ("NAM Fit 3.9.40, December 31, 2026").
 - Nothing on the NAS changes without Nicholas.
 
 ## Backup

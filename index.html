@@ -1500,7 +1500,7 @@ input:checked ~ .toggle-slider-orange::before{background:var(--orange);transform
       <button class="btn btn-swim" id="backup-folder-btn" onclick="chooseBackupFolder()">🗂️ Set Auto-Backup Folder</button>
       <div id="backup-folder-status" class="hint-11">Not set — pick a Google Drive–synced folder and a JSON snapshot writes there automatically once a day. Chrome/Edge desktop only.</div>
       <button class="btn btn-outline btn-sm" onclick="clearAllData()" style="width:100%;font-size:12px;color:var(--alert);border-color:rgba(242,114,105,.3)">Clear all local data</button>
-      <div class="form-hint" id="build-tag" style="text-align:center;margin-top:14px">build —</div>
+      <div class="form-hint" id="build-tag" style="text-align:center;margin-top:14px">NAM Fit —</div>
     </div>
   </div>
 </div>
@@ -6811,8 +6811,10 @@ setInterval(renderBackupStatus, 30000);
 NamBackup.start();
 
 // Start
-const BUILD = 'v39 · ' + new Date().toISOString().slice(11,16);
-try { document.getElementById('build-tag').textContent = 'build ' + BUILD; } catch(e){}
+// The one version number: Settings, the update pop-up and the GitHub Release all use it, and CACHE in sw.js
+// must match. The last part is a build number that only goes up (3.9.40, 3.9.41, 4.0.42).
+const APP_VERSION = '3.9.40';
+try { document.getElementById('build-tag').textContent = 'NAM Fit ' + APP_VERSION; } catch(e){}
 
 checkFirstRun();
 checkExportNudge();
@@ -6831,10 +6833,10 @@ if(getAnthropicKey() && getSheetsKey()) {
 let _waitingSW = null;
 
 // NOTE: REPLACE this each deploy — do not prepend. The modal shows only the current update.
-const UPDATE_VERSION = 'v3.9 · New icons';
-const UPDATE_NOTES   = `All the icons are now the Phosphor duotone set: a line with a soft tinted second layer, coral on Today and green on session types.
+const UPDATE_VERSION = 'v' + APP_VERSION + ' · Release numbers';
+const UPDATE_NOTES   = `NAM Fit now has one full version number. It is at the bottom of Settings, and it matches the release on GitHub.
 
-Nicotine is a no-smoking circle, the lozenge row has a lozenge disk, and Stretch on Today has its icon back.`;
+Nothing else changed.`;
 
 function showUpdateModal(worker) {
   _waitingSW = worker;

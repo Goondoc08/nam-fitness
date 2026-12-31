@@ -1,4 +1,4 @@
-const CACHE = 'nam-v39';
+const CACHE = 'nam-v3.9.40'; // same number as APP_VERSION in index.html
 const NUDGE_CACHE = 'nam-nudge-state', NUDGE_URL = './__nudge_state.json';
 const ASSETS = ['./','./index.html','./manifest.json'];
 
