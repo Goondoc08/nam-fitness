@@ -1,0 +1,89 @@
+# Tests every pull request. A push to main is also published to Cloudflare Pages (only what build-site.sh copies)
+# and recorded as a GitHub Release, numbered by APP_VERSION in index.html.
+#
+# Needs two repository secrets:
+#   CLOUDFLARE_API_TOKEN    a token that may only do: Account, Cloudflare Pages, Edit
+#   CLOUDFLARE_ACCOUNT_ID
+name: Test and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      - id: version
+        run: echo "version=$(sed -nE "s/^const APP_VERSION = '([0-9]+\.[0-9]+\.[0-9]+)';/\1/p" index.html)" >> "$GITHUB_OUTPUT"
+      # The last part is a build number: it must be above every release so far.
+      - name: The build number is new
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          last=$(gh release list --limit 200 --json tagName --jq '[.[].tagName | capture("^v[0-9]+\\.[0-9]+\\.(?<n>[0-9]+)$").n | tonumber] | max // 0')
+          if [ "${VERSION##*.}" -le "$last" ]; then
+            echo "::error::Build ${VERSION##*.} is not above the last release, $last. Raise APP_VERSION in index.html and CACHE in sw.js."
+            exit 1
+          fi
+
+  # On its own, so that only this sees the Cloudflare token.
+  deploy:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: ./build-site.sh
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: nam-fit
+          WRANGLER: wrangler@4.177.0
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, then run this again."
+            exit 1
+          fi
+          # The first time, there is no project yet.
+          projects=$(npx --yes "$WRANGLER" pages project list --json) || { echo "$projects"; exit 1; }
+          if ! grep -qF "\"$PROJECT\"" <<< "$projects"; then
+            npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main
+          fi
+          npx --yes "$WRANGLER" pages deploy site --project-name "$PROJECT" --branch main --commit-hash "$GITHUB_SHA"
+
+  # On its own, so that only this may write to the repository.
+  release:
+    needs: [test, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Record the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.test.outputs.version }}
+        run: |
+          # Run again, there is one already.
+          if gh release view "v$VERSION" > /dev/null 2>&1; then exit 0; fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes \
+            --title "NAM Fit $VERSION, $(TZ=America/Chicago date '+%B %-d, %Y')"

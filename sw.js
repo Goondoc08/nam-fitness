@@ -1,6 +1,7 @@
-const CACHE = 'nam-v39';
+const CACHE = 'nam-v3.9.40'; // same number as APP_VERSION in index.html
 const NUDGE_CACHE = 'nam-nudge-state', NUDGE_URL = './__nudge_state.json';
-const ASSETS = ['./','./index.html','./manifest.json'];
+// Not ./index.html: Cloudflare redirects it to ./, and a browser refuses a saved redirect as a page.
+const ASSETS = ['./','./manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -20,7 +21,7 @@ self.addEventListener('fetch', e => {
   // the worker can fail Chrome's local-network checks before the request is even sent.
   if(e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request).catch(() => caches.match(e.request))
+    fetch(e.request).catch(() => caches.match(e.request.mode === 'navigate' ? './' : e.request))
   );
 });
 
